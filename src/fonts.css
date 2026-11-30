@@ -1,0 +1,9 @@
+/* Andika (SIL International), SIL Open Font License 1.1 — zie assets/fonts/OFL-Andika.txt.
+   Alleen het Latijnse deel, meegeleverd (geen netwerk). Enkelverdiepings-a en -g. */
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/andika-latin-400.woff2') format('woff2');
+}
