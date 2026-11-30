@@ -1,11 +1,12 @@
 # IMPLEMENTATION_PLAN — TaalWereld
 
-Status: **plan (v1, ter review)** — nog niets gebouwd. Laatst bijgewerkt: 2026-11-30.
+Status: **plan v2 (review-bevindingen v1 verwerkt), ter review** — nog niets gebouwd.
+Laatst bijgewerkt: 2026-11-30.
 
 Nederlandstalige taal-/lees-PWA voor een kind van 6 in groep 3, op iPad en iPad mini.
 Zusje van [RekenWereld](https://github.com/hopeisdope/RekenWereld): dezelfde stack, werkwijze en
 spelregels (spelen zonder lezen, geen tijdsdruk, altijd een ster), zodat het kind de bediening al
-kent en de code (opslag, PWA, deploy, mascotte-aanpak, interacties) hergebruikt kan worden.
+kent en code hergebruikt kan worden.
 
 Twee doelen, in deze volgorde:
 
@@ -20,10 +21,11 @@ Twee doelen, in deze volgorde:
 
 | Onderwerp | Bevinding |
 |---|---|
-| Repository | `hopeisdope/TaalWereld`, publiek, 1 commit met alleen `README.md` |
+| Repository | `hopeisdope/TaalWereld`, publiek, alleen `README.md` + dit plan |
 | Werkbranch | `claude/keen-keller-pbkabe` (`main` = live, zie §9) |
+| Hosting | GitHub Pages op `hopeisdope.github.io/TaalWereld/` — **dezelfde origin als RekenWereld** (zie §7.2) |
 | Portal | `hopeisdope.github.io` toont 4 tegels (LuMi2D, DozenDoolhof, RekenWereld, Kleurenbus) |
-| Sjabloon | RekenWereld: Vite 8 + TS 5.9 strict, Canvas + DOM, vite-plugin-pwa, Vitest, ESLint, Playwright-e2e, reviewer-agent, commit-msg-hook |
+| Sjabloon | RekenWereld: Vite 8 + TS 5.9 strict, Canvas + DOM, vite-plugin-pwa, Vitest, ESLint, Playwright-e2e (lokaal, niet in CI), reviewer-agent, commit-msg-hook |
 
 ## 2. Aansluiten op Lijn 3
 
@@ -31,151 +33,228 @@ Twee doelen, in deze volgorde:
 
 - **Klanken, geen letternamen**: /b/ kort en met stem, niet "bee"; /f/ is "fff", niet "ef".
 - **Klankzuivere woorden** eerst: mk/km/mkm (`ik`, `aap`, `dak`), daarna mmkm/mkmm
-  (`slak`, `kast`), dan mmkmm, `sch(r)`, `ng`/`nk`, tweelettergrepige samenstellingen en
-  verkleinwoorden. "Elementaire leeshandeling" = hakken → plakken.
+  (`slak`, `kast`), later mmkmm, `sch(r)`, `ng`/`nk`, tweelettergrepige woorden.
+  "Elementaire leeshandeling" = hakken → plakken.
 - **Hakken** (gesproken woord in klanken verdelen; bij spelling met hakkaarten) en **plakken**
   (klanken samenvoegen) zijn de kern van groep 3.
-- **Vormgelijke letters ver uit elkaar**: in beide edities komt de **d een thema eerder dan
-  de b**, de p kort daarna. Malmberg's tip bij verwarring: **oefen steeds maar één van de twee
-  letters**, zodat het geheugen per letter wordt aangesproken; en multisensorisch werken (letter
-  "maken"/overtrekken).
-- **Hoofdletters** pas in de tweede helft (thema 3+ in editie 1, "lezen plus").
+- **Lezen en spellen lopen niet gelijk op**: een letter wordt eerst gelezen, een thema later pas
+  gespeld (zie tabel). De app houdt daarom per thema twee sets bij.
+- **b en d**: in beide edities komt de **d een thema eerder dan de b**. Malmberg's tip bij
+  letters die het kind verwart: **laat steeds maar één van de twee letters oefenen**, zodat het
+  geheugen per letter wordt aangesproken; verder multisensorisch werken (letter "maken") en
+  letters in verschillende lettervormen laten zien.
+- **Hoofdletters** in de basislijn pas in thema 7 (editie 1); in thema 3–4 alleen voor "lezen plus".
+- **Eind-b/-d** (`web`, `hond`) is in editie 1 pas in thema 7 een leesmoeilijkheid.
 
-### 2.2 Twee edities — de ouder kiest
+### 2.2 Edities — de ouder kiest bij de eerste start
 
-De letters per thema verschillen per editie. De app kent beide; in het oudergedeelte kies je
-**editie + huidig thema** (of vink je losse letters aan als de klas afwijkt). Alle opdrachten
-gebruiken alleen letters tot en met dat thema.
+De letters per thema verschillen per editie. Bij de eerste start kiest de ouder **editie +
+huidig thema** (verplichte stap in het oudergedeelte; tot dan alleen de veilige standaard hieronder).
+Losse letters aan/uit zetten kan als de klas afwijkt.
 
-| | Editie 1 (12 thema's, Malmberg-doelenoverzicht) | Nieuwe editie (instapweek + 8 thema's) |
-|---|---|---|
-| Instap | — | i n k |
-| Thema 1 | r d i k aa n e s | s ee t l e d aa r oo m |
-| Thema 2 | b oo m ee t a ie | b a ie u o p oe w ei |
-| Thema 3 | l u o p oe h ei | h eu g f au ij v ui |
-| Thema 4 | w g eu f au | sch uu z ou j ch ng nk (alle letters gehad) |
-| Thema 5 | ij v ui sch uu z | herhaling |
-| Thema 6 | ou j ch ng nk (alle letters gehad) | herhaling |
-| Later | c x y q (thema 11–12) | c q x y (thema 8, kennismaking) |
+**Editie 1** (12 thema's) — nagekeken tegen het Malmberg-doelenoverzicht (lezen basis / spelling):
 
-Woordstructuren per thema (editie 1, uit het doelenoverzicht): t/m 3 mk/km/mkm; 4 + mmkm/mkmm;
-5 + tweelettergrepig met herkenbare delen; 6 + mmkmm en samenstellingen. Voor de nieuwe editie
-staat dit niet in de bronnen; de app koppelt structuren daar aan "alle letters gehad"
-(na thema 4) — **na te vragen bij de leerkracht** (open vraag).
+| Thema | Nieuw bij **lezen** | Nieuw bij **spellen** | Woordstructuren (basis) |
+|---|---|---|---|
+| 1 | r d i k aa n e s | r d i k aa n | mk, km, mkm |
+| 2 | b oo m ee t a ie | e s b oo m ee | mk, km, mkm |
+| 3 | l u o p oe h ei | t a ie l u o | mk, km, mkm |
+| 4 | w g eu f au | p oe h ei w | + mmkm, mkmm |
+| 5 | ij v ui sch uu z | g eu f au ij | + mmkm, mkmm met nieuwe letters |
+| 6 | ou j ch ng nk (alle letters gehad) | v ui sch uu z ou | + mmkmm, samenstellingen |
+| 7 | hoofdletters, eind-b/-d/-dt | | + mkmmm, mmmkm |
 
-Standaard bij eerste start (eind november): **nieuwe editie, thema 3**. De ouder past het aan;
-de b/d-hoek werkt los daarvan omdat b en d dan in beide edities al aangeboden zijn.
+**Nieuwe editie** (instapweek + 8 thema's) — **alleen** van aapnootlees.nl, niet bij Malmberg
+nagekeken; spellingvolgorde en woordstructuren onbekend:
+
+| Instap | Thema 1 | Thema 2 | Thema 3 | Thema 4 |
+|---|---|---|---|---|
+| i n k | s ee t l e d aa r oo m | b a ie u o p oe w ei | h eu g f au ij v ui | sch uu z ou j ch ng nk |
+
+Voor de nieuwe editie geldt tot de ouder het anders weet: spellen = lezen van het vorige thema;
+alleen mk/km/mkm tot "alle letters gehad".
+
+**Veilige standaard** (vóór de ouderkeuze): de doorsnede die in beide edities t/m thema 3 zit —
+lezen: `r d i k aa n e s b oo m ee t a ie l u o p oe h ei`, spellen: die van editie 1 t/m 3,
+alleen mk/km/mkm. Er wordt pas **één** editie volledig uitgewerkt nadat de ouder heeft gezegd welke
+de school gebruikt (open vraag 1); de andere blijft hooguit een lettertabel.
 
 Bewust **niet** overnemen: namen, personages, illustraties, kernwoord-plaatjes, verhalen of
 het lettertype van Malmberg. TaalWereld volgt de *volgorde en aanpak*, niet het materiaal.
-Een eigen mascotte, eigen woordenlijst, eigen beelden.
 
 ## 3. Didactiek b/d (het hart van de app)
 
-Uitgangspunt: wie b en d omdraait, heeft **één vast ankerbeeld** nodig dat hij altijd kan
-terugvinden, plus veel korte, gespreide oefening, en nooit beide letters tegelijk zolang één
-ervan nog niet vastzit.
+Uitgangspunt: één vast ankerbeeld dat het kind altijd kan terugvinden, veel korte gespreide
+oefening, en **één letter tegelijk tot die vastzit** (Malmberg).
 
 ### 3.1 Het anker: "het bed"
 
 - Het woord **bed** ziet eruit als een bed: de **b** is het hoofdeinde (stok links, bolletje
-  rechts = kussen), de **d** het voeteneinde (bolletje links, stok rechts). De mascotte ligt er
-  tussenin. Dit beeld komt in elke b/d-opdracht terug en is via een 🛏️-knop altijd op te vragen.
+  rechts), de **d** het voeteneinde (bolletje links, stok rechts). De mascotte ligt ertussen.
+  Het beeld komt in elke b/d-opdracht terug of is via een 🛏️-knop op te vragen. *bed* is alleen
+  een **beeld**: het woord zelf is niet klankzuiver (eind-d = /t/) en komt nooit in hoor- of
+  hak-opdrachten.
 - **Lees- en schrijfrichting** versterken het: we lezen van links naar rechts.
   **b: eerst de stok, dan de buik. d: eerst de buik, dan de stok.** Dat is ook de
-  schrijfvolgorde, dus het overtrekken (§3.2) oefent precies hetzelfde.
-- **Handen-bed** (filmpje/animatie): twee vuisten met duimen omhoog, knokkels tegen elkaar =
-  b-e-d. Werkt zonder links/rechts te benoemen — dat kan het kind op deze leeftijd vaak nog niet.
+  schrijfvolgorde, dus overtrekken (§3.4) oefent hetzelfde.
+- **Handen-bed**: twee vuisten, duimen omhoog, knokkels tegen elkaar = b-e-d. Als SVG-animatie
+  **vanuit het eigen perspectief van het kind** (handen van achteren gezien, zoals je naar je
+  eigen handen kijkt). Een beeld van voren zou spiegelen tot "d-e-b". Geen video van echte handen.
+  De ouder kijkt de animatie één keer na.
 - **Mond**: /b/ maak je met je lippen (plof, stem aan), /d/ met je tong achter je tanden. Een
   getekende mond bij de lettertegel: lippen dicht voor b, tong zichtbaar voor d.
 
-### 3.2 Opbouw in vijf stappen (één letter tegelijk → samen)
+### 3.2 Waar komt de klank vandaan? (signaal per opdracht)
+
+Een "zoek de d"-opdracht zonder klank is vormen matchen en oefent de koppeling niet. Daarom
+heeft elke b/d-opdracht een **klanksignaal dat zonder lezen werkt**, al vanaf de eerste versie:
+
+1. de **klank-opname** van /b/ of /d/ (opnamestudio, §5) als die er is;
+2. anders het **kernwoord**: plaatje + gesproken woord via de iPad-stem (bv. 📦 "doos" voor d,
+   een eigen SVG-bal "bal" voor b). Hele woorden spreekt de iPad-stem goed uit.
+
+De opnamestudio voor alleen **/b/, /d/, /p/** komt daarom al in fase 2 (zie §8); de rest in fase 3.
+
+### 3.3 Opbouw in vijf stappen
 
 | Stap | Wat | Letters | Anker |
 |---|---|---|---|
-| 1 | **Eén letter**: overtrekken met de vinger + "zoek alle d's" tussen letters die er niet op lijken (m, s, k, aa, r …) | alleen d (in beide edities eerst geleerd) | altijd zichtbaar |
-| 2 | Hetzelfde voor **b** | alleen b | altijd zichtbaar |
-| 3 | **Bed-sorteren**: letters b en d vallen; sleep (of tik dan kies) naar het hoofdeinde (b) of voeteneinde (d) | b + d | altijd zichtbaar |
-| 4 | **Hoor en kies**: plaatje + woord met een gat (`_ak`, 🏠 = dak); hoor het woord; kies **b** of **d** | b + d (+ p later) | via 🛏️-knop |
-| 5 | **Lezen**: woord `bal` → kies het juiste plaatje uit 3 (⚽ / 🦕 / …); en in alle andere spellen komt de spiegelletter als afleider mee | b + d in woorden | weg, 🛏️ blijft |
+| 1 | **Alleen d**: hoor /d/ (of "doos" + 📦) → tik alle d's tussen letters die er niet op lijken (m, s, k, aa, r …); overtrekken komt erbij in fase 2c | alleen d | altijd in beeld |
+| 2 | **Alleen b**, zelfde opdrachten — pas na het halen van stap 1, **niet in dezelfde sessie** | alleen b | altijd in beeld |
+| 3 | **Bed-sorteren**: losse b- en d-tegels liggen klaar (niets valt, niets beweegt weg); sleep naar het hoofdeinde (b) of voeteneinde (d), of tik tegel en dan bedkant | b + d | altijd in beeld |
+| 4 | **Hoor en kies**: plaatje + woord met gat (`_oos` bij 📦) → hoor het woord → kies **b** of **d**. Dit is een luister-/spellingtaak: het woord horen is hier de bedoeling | b + d (+ p later) | via 🛏️-knop |
+| 5 | **Lezen met minimaal paar**: woord `doos` → kies tussen 📦 en 😠 (boos). De afleider is altijd het woord met de spiegelletter, zodat b/d echt de beslissing is | b + d in woorden | weg; 🛏️ blijft |
 
-- Stap 1 en 2 kunnen ook **naast elkaar in dezelfde sessie**, maar nooit in dezelfde opdracht.
-- Een stap is "gehaald" volgens pure regels in `ADAPTIVE_RULES` (zoals RekenWereld: nooit op
-  één antwoord; bv. 8 van de laatste 10 goed zonder anker → anker naar 🛏️-knop). Bij 2
-  b/d-fouten op rij gaat het anker weer vast in beeld en komt er één stap terug.
-- **Woordkeuze** (pure lijst + tests): b/d alleen **vooraan** of midden in het woord. Een
-  eind-d klinkt als /t/ (`hond`) en een eind-b als /p/ (`web`) — niet klankzuiver, dus niet
-  gebruiken in hoor-en-kies.
-- **Feedback bij een b/d-fout** (vriendelijk, geen strafpunt): de gekozen letter klapt om naar de
-  goede kant, het bed licht op met de goede kant, mascotte wijst. Daarna mag het kind opnieuw.
-- **p** komt pas als b en d samen stabiel zijn (stap 4+), als derde tegel; vorm = b omlaag
+- Stap 2+ is geblokkeerd zolang het ingestelde thema de b nog niet bevat.
+- **Volgorde van antwoorden** bij twee keuzes (stap 3–5): gebalanceerde pseudo-random volgorde,
+  hoogstens 3 keer hetzelfde op rij en nooit strikt afwisselend (b,d,b,d …). Dit vervangt voor
+  binaire opdrachten de regel "nooit twee keer na elkaar hetzelfde antwoord" (§10). Vastgelegd in
+  `lang/generate.ts`, met unit-test over 1000 reeksen.
+- **Woordkeuze** (pure lijst + tests): b/d alleen **vooraan** (in mkm kan midden niet), tot
+  het ingestelde thema eind-b/-d heeft gehad (editie 1: thema 7). Minimale paren met eenduidige
+  plaatjes, zoveel mogelijk eigen SVG: doos/boos, dak/bak, dier/bier, duik/buik, dek/bek, dal/bal.
+  Geen 🏠 (= huis), geen 🦕 (dino: niet klankzuiver, meerdere namen), geen ⚽ (= voetbal).
+- **p** komt pas als b en d samen stabiel zijn (stap 4+), als derde tegel; vorm = b naar beneden
   gespiegeld, klank = "de fluisterversie van b".
-- **Dagelijks rondje**: elke sessie begint (als de ouder dat aanzet, standaard aan) met een
-  warm-up van 6 korte b/d-opdrachten, ~1 minuut. Kort en vaak werkt beter dan lang.
+- In stap 5 en later verschijnen b en d af en toe in een **tweede lettervorm** (Malmberg-tip),
+  zodat het kind de vorm herkent en niet één plaatje onthoudt.
 
-### 3.3 Overtrekken (vinger-schrijven)
+### 3.4 Overtrekken (vinger-schrijven, fase 2c)
 
-Lijn 3 laat letters "maken"; motorisch geheugen helpt bij spiegelletters. Per letter een
-SVG-pad met startstip, pijlen en volgorde (b: stok omlaag, dan omhoog en rond naar rechts;
-d: rondje tegen de klok in, dan de stok). Controle is ruim: het kind moet ongeveer langs het
-pad, in de goede volgorde en richting. Geen schrijfletter (verbonden schrift); alleen de
-**leesletter**, want dat is wat het kind leest.
+Per letter een SVG-pad met startstip, pijl en volgorde.
+- **b**: stok van boven naar beneden; dan terug omhoog tot halverwege en met de klok mee rond
+  naar rechts.
+- **d**: rondje beginnen bij "2 uur", tegen de klok in rond; dan de stok van boven naar beneden
+  langs de rechterkant.
+
+Controle is ruim (ongeveer langs het pad, goede volgorde en richting) en **keurt nooit af**:
+lukt het niet, dan doet de mascotte het voor en mag het opnieuw. Alleen de **leesletter**, geen
+verbonden schrift. Welke schrijfletter de school gebruikt is een open vraag.
+
+### 3.5 Adaptiviteit b/d (één model, in `ADAPTIVE_RULES`)
+
+Alleen de **eerste poging** per opdracht telt (na een fout ziet het kind het goede antwoord al).
+
+| Regel | Waarde (begin, bij te stellen) |
+|---|---|
+| Naar de volgende stap | ≥ 8 van de laatste 10 eerste pogingen goed, minstens 10 opdrachten in de stap |
+| Anker terug in beeld (stap 4–5) | 2 b/d-fouten op rij → anker 3 opdrachten lang vast in beeld |
+| Stap terug | < 5 van de laatste 10 goed (niet op 2 fouten: bij 50% kans geeft dat jojo-gedrag) |
+| Ouder | kan de stap vastzetten; ouderinstelling gaat voor |
+
+Nooit een stap op basis van één antwoord. Pure functies, volledig unit-getest.
+
+### 3.6 Feedback, hulp en ritme
+
+- **Fout** (geen strafpunt, geen naar geluid): de gekozen letter klapt om naar de goede kant,
+  de goede bedkant licht op, de mascotte wijst. Dan nog een poging (telt niet mee).
+- **Wijzende hand na 5 s niets doen** alleen bij voordoen/zelf proberen, niet in gewone b/d-
+  opdrachten: daar zou de hand het antwoord verklappen. Wel: na 8 s niets doen pulseert de
+  🛏️-knop.
+- **Dagelijks rondje**: bij elke start (ouder kan het uitzetten) 6 korte opdrachten uit de
+  **huidige** stap (bij stap 1 dus alleen d), ~1 minuut. Kort en vaak werkt beter dan lang.
 
 ## 4. Speelwereld
 
 Eigen mascotte in dezelfde SVG-stijl als Uil Ollie, met houdingen (wijzen, blij, nadenken,
-zwaaien, slapen). Voorstel: **een bever** — die bouwt (dammen van letterblokken), past bij "taal
-bouwen". Naam kiest het kind (in het oudergedeelte in te stellen; geen naam in de code).
+zwaaien, slapen). Voorstel: **een bever** — die bouwt, past bij "taal bouwen". De naam kiest het
+kind (ouderinstelling; geen naam in de code).
 
-Kaart met vier plekken (iconen, geen labels nodig), ontgrendelen zoals in RekenWereld:
+Kaart met vier plekken (iconen, geen labels nodig), ontgrendelen zoals in RekenWereld. In fase 2
+staat **alleen het bed** op de kaart; de andere plekken komen erbij in hun eigen fase.
 
 | Plek | Inhoud | Open |
 |---|---|---|
-| 🛏️ **Het bed** | b/d-module (§3), 5 stappen | **meteen** (wordt aangewezen) |
-| 🔤 **Klankenmarkt** | klank ↔ letter: hoor een klank → tik de letter; zie een letter → tik het plaatje dat met die klank begint | meteen |
-| 🧱 **Bouwplaats** | **woorden bouwen** (hakken/spellen): plaatje 🐟 → 3 vakjes → sleep v, i, s erin (tik-alternatief); eerst "hoeveel klanken hoor je?" (blokjes tikken) | na 1 ronde Klankenmarkt |
-| 🌉 **Leesbrug** | **lezen** (plakken): woord `vis` → kies plaatje uit 3; de brug groeit met elk woord. Later flitsen (woord kort zichtbaar) en zinnetjes met plaatje | na 1 ronde Bouwplaats |
+| 🛏️ **Het bed** | b/d (§3) | meteen (wordt aangewezen) |
+| 🔤 **Klankenmarkt** | klank ↔ letter: hoor een klank → tik de letter; zie een letter → tik het plaatje met die klank | meteen (vanaf fase 3) |
+| 🧱 **Bouwplaats** | **woorden bouwen** (hakken/spellen): eerst "hoeveel klanken hoor je?" (blokjes tikken), dan plaatje 🐟 → 3 vakjes → sleep of tik v, i, s erin. Gebruikt de **spellingset** | na 1 ronde Klankenmarkt |
+| 🌉 **Leesbrug** | **lezen** (plakken): woord `vis` → kies plaatje uit 3; de brug groeit. Later flitsen (woord kort zichtbaar, komt terug op verzoek). Gebruikt de **leesset** | na 1 ronde Bouwplaats |
 
 - Missies van 3 rondes à ~6 opdrachten; elke nieuwe soort opdracht eerst voorgedaan
-  (voordoen → zelf proberen), wijzende hand bij 5 s niets doen.
-- Beloning: één verzamelobject per ronde (bv. een bouwsteen voor het huis van de bever dat
-  stap voor stap afkomt), sterren, confetti; nooit minder dan één ster.
+  (voordoen → zelf proberen).
+- Beloning: één bouwsteen per ronde voor het huis van de bever, sterren, confetti; nooit minder
+  dan één ster.
+- Zinnetjes lezen staat **niet** in dit plan: daar zijn niet-klankzuivere woordjes (de, een, is)
+  voor nodig. Later, per thema bepaald.
 
 ### 4.1 Spelen zonder lezen — in een leesapp
 
-De **instructies** moeten zonder lezen te begrijpen zijn (beeld, hand, voordoen, optioneel
-spraak). De **inhoud** is juist lezen, maar alleen met letters die het kind al heeft gehad.
-Een leesopdracht wordt nooit voorgelezen vóór het antwoord (dan raad je in plaats van lees je);
-pas na het antwoord hoort het kind het woord als bevestiging.
+**Instructies** zijn zonder lezen te begrijpen (beeld, hand, voordoen, optioneel spraak). De
+**inhoud** is lezen, maar alleen met letters die het kind al heeft gehad.
+- Een **leesopdracht** (Leesbrug, b/d-stap 5) wordt nooit voorgelezen vóór het antwoord; daarna
+  wel, als bevestiging.
+- Een **luister-/spellingopdracht** (Klankenmarkt, Bouwplaats, b/d-stap 1–4) laat het woord of de
+  klank juist horen: dat is de opdracht.
 
 ## 5. Geluid: klanken en woorden
 
-Het belangrijkste technische risico. Een iPad-stem (Web Speech) zegt bij "b" de letternaam
-"bee" — precies wat Lijn 3 niet wil. Losse klanken kunnen dus **niet** via spraaksynthese.
+Een iPad-stem (Web Speech) zegt bij "b" de letternaam "bee" — wat Lijn 3 juist niet wil.
 
 | Wat | Hoe |
 |---|---|
-| **Hele woorden** (`dak`, `vis`) en korte instructies | lokale Nederlandse iPad-stem (Web Speech, `localService`, net als RekenWereld). Werkt goed voor woorden. |
-| **Losse klanken** (/b/, /fff/, /ui/) | **opnames**. Voorstel: een **opnamestudio in het oudergedeelte** — de ouder spreekt elke klank één keer in (± 37 korte opnames, ~5 min), afspelen ter controle, opnieuw als het niet goed is. Bewaard in IndexedDB op het apparaat (niet in de publieke repo, geen netwerk). |
-| Zonder opnames | klank-opdrachten gebruiken het **kernwoord** ("hoor: *dak* — met welke letter begint het?") in plaats van de losse klank; alles blijft speelbaar. |
+| **Hele woorden** (`doos`, `vis`) | lokale Nederlandse iPad-stem (Web Speech, `localService`, zoals RekenWereld) |
+| **Gesproken instructies** | idem, maar **nooit met losse letters of klanken** erin ("zoek de d" wordt "dee"). Regel + unit-test op `texts.ts` |
+| **Losse klanken** (/b/, /fff/, /ui/) | alleen uit **opnames** van de ouder (opnamestudio) |
+| **Zonder opname** | het **kernwoord** (plaatje + gesproken woord) |
 
-Opnemen: `MediaRecorder` + `getUserMedia` (Safari 14.3+), alleen in het oudergedeelte, met
-toestemmingsvraag. **De app neemt het kind nooit op** en gebruikt geen spraakherkenning.
+**Opnamestudio** (oudergedeelte):
+- Per klank: tik 🎙️, zeg de klank, hoor terug, opnieuw of bewaren. Bij elke klank een
+  **uitspraaktip** in tekst ("kort, met stem, geen *buh*"; "/fff/ blaast, geen *ef*").
+- Stilte vooraan/achteraan automatisch weg, volume gelijk getrokken (Web Audio, op het apparaat).
+- Gedeeltelijk inspreken mag: per klank opname of terugval. Overzicht toont welke ontbreken.
+- `MediaRecorder` + `getUserMedia`, standaard beschikbaar in Safari vanaf iOS 14.5; mime-type via
+  `isTypeSupported` (iOS: `audio/mp4`). Opslaan als ArrayBuffer + mime-type in IndexedDB.
+- Afspelen via Web Audio (één kanaal voor alle geluid; volgt de stil-schakelaar, net als de
+  effecten — in het oudergedeelte vermelden).
+- Opnemen bij voorkeur in de **beginscherm-app** (aparte opslag t.o.v. Safari); dat staat erbij.
+- **De app neemt het kind nooit op** en gebruikt geen spraakherkenning.
+- Geen export van opnames (opnieuw inspreken duurt ~5 minuten).
 
-Let op (zie §11): de opnames staan alleen in de opslag van de beginscherm-app. Opnieuw installeren
-of opslag wissen = opnieuw inspreken; daarom komt er een export/import (zip-bestand) bij.
+**Kernwoord-terugval en klankgroepen**:
+- Niet elke klank heeft een goed beginwoord (ng, nk, ch, eu, korte u/e). Dan vraagt de terugval
+  naar een klank **achteraan of in het midden** ("ring", "bank") of wordt die klank zonder opname
+  niet in klank→letter-opdrachten gebruikt.
+- **Klankgelijke letters** (ei/ij, ou/au, g/ch) staan in `graphemes.ts` als klankgroep. Een
+  opdracht biedt nooit twee letters uit dezelfde klankgroep als keuze aan. Bij bouwen worden
+  woorden met deze letters alleen gebruikt als het juiste teken er al staat (alleen de andere
+  letters bouwen), of overgeslagen.
 
 ## 6. Letters op het scherm
 
-- De letters moeten lijken op de **leesletter** uit school: rechte stok, rond bolletje, geen
-  schreef, b en d exacte spiegelbeelden, enkelverdiepings-**ɑ** als de school die gebruikt.
-- Voorstel: lettertype **Andika** (SIL Open Font License, ontworpen voor beginnende lezers),
-  **zelf meegeleverd** en gesubset (alleen a–z, A–Z, leestekens; geen CDN), met de
-  enkelverdiepings-a/g als de school die gebruikt (ouder bevestigt met een schoolboekje).
-- Voor overtrekken eigen SVG-paden per letter (eerst b, d, p; later de rest), in dezelfde vorm
-  als het lettertype; een unit-test controleert dat b en d gespiegeld zijn.
-- Kleine letters standaard; hoofdletters pas vanaf het thema waarin de klas ze krijgt.
-- Grote letters (≥ 72 px in opdrachten), veel witruimte, letterafstand iets ruimer.
+- Lijkend op de **leesletter** uit school: rechte stok, rond bolletje, geen schreef.
+- Voorstel: lettertype **Andika** (SIL Open Font License, gemaakt voor beginnende lezers),
+  **zelf meegeleverd** (`woff2`, precached; geen CDN), gesubset op a–z, A–Z en leestekens.
+  Vóór de keuze controleren: welke vorm van a/g Andika standaard heeft, of de andere vorm als
+  variant bestaat, en of de subset die varianten (OpenType-features) behoudt. De school-vorm van
+  a en g is een open vraag.
+- Van het lettertype wordt niet geclaimd dat b en d exacte spiegelbeelden zijn; voor b, d, p
+  gebruikt de app **eigen SVG-letters** (ook voor overtrekken), en een unit-test controleert dat
+  die gespiegeld zijn.
+- Kleine letters standaard; hoofdletters vanaf het thema waarin ze in de basislijn komen, of
+  eerder als de ouder dat aanzet.
+- Letters ≥ 72 px in opdrachten; lettervakjes in de Bouwplaats ≥ 88 px, ook op iPad mini staand
+  (zie BRUIKBAARHEID #3 bij RekenWereld): hooguit 4 vakjes per woord in een rij, anders kleiner
+  woord kiezen.
 
 ## 7. Architectuur
 
@@ -185,40 +264,57 @@ Zelfde lagen als RekenWereld; afhankelijkheden alleen naar beneden.
 src/
   main.ts, pwa.ts                     (overgenomen)
   lang/        PUUR – taalkennis
-    graphemes.ts     alle klanken/letters: id ('b','oo','sch'), soort (klinker, medeklinker,
-                     tweeteken), spiegelpartner (b↔d, b↔p), klankzuiver ja/nee
-    curriculum.ts    Lijn 3 per editie: thema → nieuwe letters, woordstructuren, hoofdletters
-    lexicon.ts       woordenlijst: { word: 'dak', graphemes: ['d','aa'... ], structure: 'mkm',
-                     pure: true, picture: '🏠'|svg-id, unambiguous: true }
-    segment.ts       woord → klanken (vanuit lexicon; geen algemene Nederlandse uitspraakregels)
-    generate.ts      opdrachten maken uit bekende letters + vaardigheid + niveau; afleiders
-                     (spiegelletter, klinkerwissel aa/a, één klank anders)
+    graphemes.ts     klanken/letters: id ('b','oo','sch'), soort (klinker, medeklinker,
+                     tweeteken), spiegelpartner (b↔d, b↔p), klankgroep (ei/ij, ou/au, g/ch)
+    curriculum.ts    Lijn 3 per editie: thema → readLetters, spellLetters, structuren, hoofdletters
+    lexicon.ts       woorden: { word: 'doos', graphemes: ['d','oo','s'], structure: 'mkm',
+                     pure: true, picture: svg-id | emoji }  — groeit per fase mee
+    generate.ts      opdrachten uit bekende letters + vaardigheid + niveau; afleiders
+                     (spiegelletter, aa/a, één klank anders); volgorde-regels (§3.3)
     skills.ts        vaardigheden en niveaus (enige plek met grenzen)
   missions/    PUUR – plekken, rondes, voorbeelden (demos.ts), kaart
   state/       PUUR – sessie, voortgang, mastery + ADAPTIVE_RULES, b/d-stap, instellingen
-  storage/     localStorage (voortgang, schema + migraties), IndexedDB (opnames)
+  storage/     localStorage (voortgang) + IndexedDB (opnames), eigen sleutels, migraties
   presentation/
-    interactions/  knoppen, slepen-naar-vakje (bouwen), sorteren (bed), overtrekken
-    screens/       kaart, missie, resultaat, ouder (incl. opnamestudio, editie/thema)
-    audio/         klank-opnames afspelen, woorden via spraak, effecten (Web Audio)
-    mascot.ts      nieuwe mascotte (SVG)
+    interactions/  knoppen, letters-in-vakjes (nieuw), bed-sorteren (nieuw), overtrekken (nieuw)
+    screens/       kaart, missie, resultaat, ouder (editie/thema, opnamestudio, b/d-overzicht)
+    audio/         opnames, woorden via spraak, effecten (Web Audio)
+    mascot.ts      bever (SVG)
 ```
 
-**Hergebruik**: RekenWereld-bestanden worden *gekopieerd en aangepast*, niet gedeeld via een
-pakket (twee kleine apps, geen extra bouwketen). Overnemen: `vite.config.ts`, deploy-workflow,
-`storage/`, `pwa.ts`, `portal.ts`, `speech.ts`, `sound.ts`, `motion.ts`, drag-interactie,
-hulphand/voordoen-mechaniek, ouderpoort, e2e-helpers, reviewer-agent, commit-msg-hook.
+### 7.1 Hergebruik uit RekenWereld (kopiëren en aanpassen, geen gedeeld pakket)
 
-### 7.1 Woordenlijst (de inhoud)
+| Overnemen (vrijwel zo) | Overnemen en aanpassen | Nieuw |
+|---|---|---|
+| `vite.config.ts` (woff2 zit al in `globPatterns`), deploy-workflow, `tsconfig`, eslint, `.nvmrc`, `pwa.ts`, `portal.ts`, `speech.ts`, `sound.ts`, `motion.ts`, `dom.ts`, commit-msg-hook, reviewer-agent | `storage/` (sleutels, schema 1), `state/session.ts`, `state/mastery.ts` (`ADAPTIVE_RULES`, `recordOutcome`), `state/guidance.ts` + `missions/demos.ts` (voordoen/hulphand), `interactions/choices.ts`, `texts.ts`, ouderpoort, `e2e/helpers.cjs` | letters-in-vakjes, bed-sorteren, overtrekken (alleen de pointer-mechaniek uit `drag.ts` is herbruikbaar; die is gemaakt voor tellen), opnamestudio, mascotte |
 
-- Handmatig samengesteld, ±150 woorden, elk met een plaatje dat een kind van 6 **zonder twijfel**
-  met dát woord benoemt (🐟 = vis, niet "zalm"; 🏠 is "huis", dus níet voor "dak" — dak krijgt een
-  eigen SVG). Twijfelgevallen eruit. Emoji zien er op de iPad anders uit dan in de test-browser;
-  bij twijfel een eigen SVG. Lijst wordt één keer door de ouder nagekeken (screenshot-pagina).
-- Unit-tests: elk woord is klankzuiver waar dat geëist wordt; `graphemes.join('') === word`;
-  structuur klopt met de klanken; elk woord is bereikbaar in minstens één thema; geen
-  plaatje dubbel; b/d-woorden alleen met b/d vooraan of midden.
-- Geen woorden die eng, gemeen of verwarrend zijn; geen eigennamen.
+Bekend uit RekenWereld en hier ook zo: Playwright is geen devDependency en de e2e-tests draaien
+lokaal, niet in CI (WORKLIST-punt, blijft open).
+
+### 7.2 Opslag naast RekenWereld (zelfde origin)
+
+Beide apps draaien op `hopeisdope.github.io` en delen dus localStorage, IndexedDB, quota en
+`persist()`.
+- localStorage-sleutels alleen met prefix **`taalwereld:`** (voortgang `taalwereld:v1`);
+  IndexedDB-database **`taalwereld`**. Unit-test: geen schrijf- of wisactie raakt een sleutel
+  buiten het eigen prefix.
+- Reset en wissen raken alleen eigen sleutels en de eigen database; nooit `localStorage.clear()`.
+- `SCHEMA_VERSION` begint op 1; `migrate()` weigert data zonder het eigen kenmerk (`app: 'taalwereld'`).
+- IndexedDB-versie + `onupgradeneeded` met migratiepad. De IndexedDB-laag blijft dun; unit-tests
+  met `fake-indexeddb` (devDependency) of alleen de pure delen.
+
+### 7.3 Woordenlijst (de inhoud)
+
+- Handmatig samengesteld en **per fase uitgebreid** (fase 1: ~25 b/d-woorden; later per plek).
+  Elk woord heeft een plaatje dat een kind van 6 **zonder twijfel** met dát woord benoemt. Bij
+  twijfel een eigen SVG, of het woord eruit. Emoji zien er op de iPad anders uit dan in de
+  test-browser.
+- Ouder-check: een screenshot-pagina met alle woorden + plaatjes, en een luistercheck van de
+  iPad-stem voor lastige woorden (*ui*, *ei*, *eu*).
+- Unit-tests: `graphemes.join('') === word`; klankzuiver waar geëist; structuur klopt met de
+  klanken; elk woord is bereikbaar in minstens één thema; geen plaatje dubbel; b/d-woorden volgen
+  §3.3; geen woord combineert twee letters uit één klankgroep als keuze.
+- Geen enge, gemene of verwarrende woorden; geen eigennamen.
 
 ## 8. Fasen
 
@@ -226,64 +322,71 @@ Elke fase eindigt speelbaar en live; elke commit apart gereviewd (§9).
 
 | Fase | Inhoud | Klaar als |
 |---|---|---|
-| **0 Skelet** | RekenWereld-infrastructuur overnemen; lege startpagina met mascotte en ▶; deploy naar Pages; CLAUDE.md, WORKLIST, HANDOFF, reviewer, hook | `npm run check` groen, Pages-URL laadt op iPad, offline start |
-| **1 Taalkern** | `lang/` compleet + tests: graphemes, curriculum (beide edities), lexicon (eerste ~80 woorden), generator. Oudergedeelte minimaal: editie + thema | elk thema levert genoeg opdrachten; tests op alle regels uit §7.1 |
-| **2 Het bed (b/d)** | Lettertype; overtrekken b/d; stap 1–5 uit §3.2; bed-anker + 🛏️-knop; b/d-mastery; dagelijks rondje | kind kan de vijf stappen zonder lezen doorlopen (e2e `nonreading`); anker verdwijnt/keert terug volgens regels (unit) |
-| **3 Klankenmarkt** | klank → letter, letter → plaatje; opnamestudio + kernwoord-terugval | speelbaar zonder opnames én met opnames |
-| **4 Bouwplaats** | klanken tellen; woord bouwen met lettertegels (slepen + tikken), spiegelletter als afleider | mkm-woorden van het huidige thema; fout → vakje kleurt, hulphand |
-| **5 Leesbrug** | woord → plaatje; daarna flitsen en zinnetjes; mmkm/mkmm vanaf het juiste thema | structuren volgen de thema-instelling (unit) |
-| **6 Voortgang & ouder** | overzicht per vaardigheid + **b/d-verwarring** (% goed laatste 20, stap, anker aan/uit); niveau-override; reset; export/import opnames + voortgang | ouder ziet in één blik hoe het met b/d gaat |
-| **7 Portal + iPad-check** | tegel in `hopeisdope.github.io` (aparte repo, aparte toestemming); handmatige checklist op iPad en iPad mini | tegel werkt; checklist afgevinkt |
+| **0 Skelet** | Infrastructuur uit RekenWereld (§7.1) met eigen opslag (§7.2); startscherm met bever en ▶; CLAUDE.md, WORKLIST, HANDOFF, reviewer, hook. **Eenmalig door de ouder**: *Settings → Pages → Source = GitHub Actions* | `npm run check` groen; Pages-URL laadt; offline start; RekenWereld-voortgang onaangetast (test) |
+| **1 b/d-kern** | `graphemes`, `curriculum` (veilige standaard + gekozen editie), ~25 b/d-woorden, b/d-generator met volgorde-regels, b/d-adaptiviteit. Ouder: editie + thema kiezen | unit-tests op §3.3, §3.5, §7.3 |
+| **2a Het bed** | Bed-anker, 🛏️-knop, stap 1–3 (tikken/slepen), kernwoord-signaal, opnamestudio voor /b/ /d/ /p/, mini-overzicht b/d voor de ouder. Kaart toont alleen het bed | `e2e/nonreading` speelt stap 1–3 zonder tekst; **korte iPad-check** (geluid, opnemen, slepen) |
+| **2b** | Stap 4–5, minimale paren, tweede lettervorm, dagelijks rondje, handen-bed, mond | anker bouwt af en komt terug volgens regels (unit + e2e) |
+| **2c** | Overtrekken b, d (p) | iPad-check met de vinger |
+| **3 Klankenmarkt** | klank → letter, letter → plaatje; opnamestudio voor alle klanken; klankgroepen | speelbaar zonder én met opnames; iPad-check opnemen |
+| **4 Bouwplaats** | klanken tellen; woord bouwen met lettertegels (spellingset), spiegelletter als afleider | mkm-woorden van het thema; vakjes ≥ 88 px op iPad mini |
+| **5 Leesbrug** | woord → plaatje (leesset), flitsen; mmkm/mkmm vanaf het juiste thema | structuren volgen de thema-instelling (unit) |
+| **6 Voortgang & ouder** | overzicht per vaardigheid + b/d (% goed laatste 20, stap, anker); niveau-override; reset; export/import van voortgang (niet van opnames) | ouder ziet in één blik hoe het met b/d gaat |
+| **7 Portal + eindcheck** | tegel in `hopeisdope.github.io` (aparte repo, aparte toestemming); handmatige checklist op iPad en iPad mini | tegel werkt; checklist afgevinkt |
 
-**MVP voor het kind = fase 0–2**: de b/d-hulp staat er dan al, los van de rest. Fase 3–5 maken
-er "taal bouwen" van.
+**MVP voor het kind = fase 0–2a**: de b/d-hulp staat er dan al. Fase 2b–5 maken er "taal
+bouwen" van.
 
 ## 9. Werkwijze
 
 - Zelfde regels als RekenWereld: reviewer-agent keurt **elk plan en elke commit** goed
   (`Reviewed-by: reviewer-agent`), `npm run check` + e2e vóór review, commit-msg-hook.
 - Ontwikkelen op de werkbranch; naar `main` (= live voor het kind) alleen met toestemming van de
-  ouder. Werkt de ouder liever direct op `main` zoals bij RekenWereld, dan wordt dat in
-  `CLAUDE.md` vastgelegd.
+  ouder. Werkt de ouder liever direct op `main` zoals bij RekenWereld, dan komt dat in `CLAUDE.md`.
 - Publieke repo: geen naam, foto, stem of andere gegevens van het kind (of de ouder) in code,
   commits, issues of meegeleverde bestanden. Opnames blijven op het apparaat.
 - Geen externe netwerkverzoeken (geen CDN, fonts van buiten, analytics).
 
-## 10. Toegankelijkheid en spelregels (uit RekenWereld, ongewijzigd)
+## 10. Toegankelijkheid en spelregels (uit RekenWereld)
 
-Knoppen ≥ 88×88 CSS-px; slepen altijd met tik-alternatief; `reducedMotion()`; geen tijdsdruk
-(ook flitsen: het woord komt terug als het kind het wil); geen strafpunten; altijd ≥ 1 ster;
-nooit twee opdrachten na elkaar met hetzelfde antwoord; één ding per plaatje.
+Knoppen ≥ 88×88 CSS-px; slepen altijd met tik-alternatief; `reducedMotion()`; **geen tijdsdruk**
+(niets valt of verdwijnt; flitsen: het woord komt terug als het kind wil); geen strafpunten;
+altijd ≥ 1 ster; één ding per plaatje; nooit twee opdrachten na elkaar met hetzelfde antwoord —
+**behalve** bij opdrachten met twee keuzes, waar de volgorde-regel uit §3.3 geldt.
 
 ## 11. Risico's
 
 | Risico | Aanpak |
 |---|---|
-| Losse klanken klinken verkeerd via spraaksynthese | opnames door ouder; kernwoord-terugval (§5) |
-| Opnames/voortgang weg (Safari wist opslag, aparte opslag Safari ↔ beginscherm) | spelen vanaf beginscherm; `storage.persist()`; export/import |
-| Plaatje roept ander woord op → kind "leest" goed maar kiest fout | gecureerde lijst, ouder-check, eigen SVG bij twijfel, unit-test op unieke plaatjes |
-| Klas wijkt af van de editie-volgorde | ouder kan losse letters aan/uit zetten |
-| Lettervorm wijkt af van school (bv. a/g) | lettertype-instelling; ouder vergelijkt met schoolboekje |
-| Anker wordt een kruk | vaste regels om het anker af te bouwen; 🛏️ blijft opvraagbaar |
-| Kind raakt gefrustreerd bij veel b/d | korte rondjes (6), b/d gemengd met succesvolle andere letters, altijd ster |
-| Emoji verschillen per apparaat | test-screenshots op iPad-formaat; bij twijfel SVG |
+| Losse klanken klinken verkeerd via spraaksynthese | opnames door ouder; kernwoord-terugval; nooit letters in gesproken teksten (§5) |
+| Ouder spreekt klank met "uh" in | uitspraaktip per klank, terugluisteren |
+| Opslag botst met RekenWereld (zelfde origin) | eigen prefix + database, test (§7.2) |
+| Opnames/voortgang weg (Safari wist opslag; Safari ↔ beginscherm gescheiden) | spelen en opnemen vanaf beginscherm; `storage.persist()`; voortgangsexport |
+| Kind leert patroon (b,d,b,d) i.p.v. letter | volgorde-regel §3.3 + test |
+| Plaatje roept ander woord op | gecureerde lijst, ouder-check, eigen SVG, unit-test op unieke plaatjes |
+| Klas wijkt af van de editie-volgorde | veilige standaard; ouder kiest editie/thema en losse letters |
+| Lettervorm wijkt af van school (a/g) | open vraag; Andika-varianten controleren |
+| Anker wordt een kruk | afbouwregels §3.5; 🛏️ blijft opvraagbaar |
+| Kind raakt gefrustreerd bij veel b/d | rondjes van 6, één letter tegelijk, altijd ster, stap terug bij < 5/10 |
+| Gedrag op echt toestel (opnemen, vinger, geluid) | iPad-checks na 2a, 2c en 3 i.p.v. pas aan het eind |
 | Font vergroot de app | subset, ~30–60 kB woff2, precached |
 
 ## 12. Bronnen
 
-- Malmberg, *Lijn 3 — Overzichten van alle doelen per thema* (editie 1, 12 thema's):
+- Malmberg, *Lijn 3 — Overzichten van alle doelen per thema* (editie 1, 12 thema's): letters
+  per thema voor lezen en spellen, woordstructuren, hoofdletters (thema 7), eind-b/-d (thema 7).
   onderwijsvanmorgen.nl/wp-content/uploads/2021/07/Lijn-3-Overzicht-alle-doelen-per-thema-schemas.pdf
-- Malmberg, *Lijn 3 — Letters leren* (vormgelijke letters op afstand; "steeds maar één letter"):
+- Malmberg, *Lijn 3 — Letters leren* (tien tips; o.a. "laat letters die het kind verwart steeds
+  maar één letter kiezen", verschillende lettervormen):
   onderwijsvanmorgen.nl/wp-content/uploads/2021/04/Lijn-3_-Letters-leren.pdf
-- aapnootlees.nl/klanken/lijn-3/ en /klanken/lijn-3-editie-1/ (volgorde per editie, uitspraaktips)
-- aapnootlees.nl/klanken/b/ (b met lippen, d met tong; p = fluister-b)
+- aapnootlees.nl/klanken/lijn-3/ en /klanken/lijn-3-editie-1/ (volgorde per editie; nieuwe
+  editie alleen van deze bron), /klanken/b/ (b met lippen, d met tong; p = fluister-b).
 
 ## 13. Open vragen voor de ouder
 
-1. Welke editie van Lijn 3 gebruikt de school, en in welk thema zit de klas nu? Welke
-   woordstructuren (mmkm, tweelettergrepig) zijn al geweest?
-2. Wil je de klanken zelf inspreken in de app (± 5 minuten), of eerst zonder opnames
-   (kernwoord-terugval)?
-3. Hoe ziet de a en g in de schoolboekjes eruit (één of twee "verdiepingen")?
+1. Welke editie van Lijn 3 gebruikt de school (12 thema's, of instapweek + 8 thema's), en in welk
+   thema zit de klas nu? Welke woordstructuren (mmkm, tweelettergrepig) zijn al geweest?
+2. Wil je de klanken zelf inspreken in de app (eerst alleen /b/ /d/ /p/, later ± 5 minuten voor
+   alle klanken), of eerst alleen met kernwoorden?
+3. Hoe zien de a en g in de schoolboekjes eruit, en welke schrijfletter leert de klas?
 4. Mascotte: bever goed? Mag het kind de naam kiezen?
 5. Direct naar `main` werken zoals bij RekenWereld, of eerst via deze branch?
