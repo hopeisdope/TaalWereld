@@ -1,6 +1,6 @@
 # IMPLEMENTATION_PLAN — TaalWereld
 
-Status: **plan v2 (review-bevindingen v1 verwerkt), ter review** — nog niets gebouwd.
+Status: **plan v3 (review-bevindingen ronde 1 en 2 verwerkt), ter review** — nog niets gebouwd.
 Laatst bijgewerkt: 2026-11-30.
 
 Nederlandstalige taal-/lees-PWA voor een kind van 6 in groep 3, op iPad en iPad mini.
@@ -37,8 +37,9 @@ Twee doelen, in deze volgorde:
   "Elementaire leeshandeling" = hakken → plakken.
 - **Hakken** (gesproken woord in klanken verdelen; bij spelling met hakkaarten) en **plakken**
   (klanken samenvoegen) zijn de kern van groep 3.
-- **Lezen en spellen lopen niet gelijk op**: een letter wordt eerst gelezen, een thema later pas
-  gespeld (zie tabel). De app houdt daarom per thema twee sets bij.
+- **Lezen en spellen lopen niet gelijk op**: de meeste letters worden een thema later gespeld
+  dan gelezen (alleen r d i k aa n in hetzelfde thema), en ook nieuwe woordstructuren komen bij
+  spelling later. De app houdt daarom per thema aparte lees- en spellingsets bij.
 - **b en d**: in beide edities komt de **d een thema eerder dan de b**. Malmberg's tip bij
   letters die het kind verwart: **laat steeds maar één van de twee letters oefenen**, zodat het
   geheugen per letter wordt aangesproken; verder multisensorisch werken (letter "maken") en
@@ -54,15 +55,18 @@ Losse letters aan/uit zetten kan als de klas afwijkt.
 
 **Editie 1** (12 thema's) — nagekeken tegen het Malmberg-doelenoverzicht (lezen basis / spelling):
 
-| Thema | Nieuw bij **lezen** | Nieuw bij **spellen** | Woordstructuren (basis) |
-|---|---|---|---|
-| 1 | r d i k aa n e s | r d i k aa n | mk, km, mkm |
-| 2 | b oo m ee t a ie | e s b oo m ee | mk, km, mkm |
-| 3 | l u o p oe h ei | t a ie l u o | mk, km, mkm |
-| 4 | w g eu f au | p oe h ei w | + mmkm, mkmm |
-| 5 | ij v ui sch uu z | g eu f au ij | + mmkm, mkmm met nieuwe letters |
-| 6 | ou j ch ng nk (alle letters gehad) | v ui sch uu z ou | + mmkmm, samenstellingen |
-| 7 | hoofdletters, eind-b/-d/-dt | | + mkmmm, mmmkm |
+| Thema | Nieuw bij **lezen** | Nieuw bij **spellen** | Structuren **lezen** | Structuren **spellen** |
+|---|---|---|---|---|
+| 1 | r d i k aa n e s | r d i k aa n | mk, km, mkm | mk, km, mkm |
+| 2 | b oo m ee t a ie | e s b oo m ee | mk, km, mkm | mk, km, mkm |
+| 3 | l u o p oe h ei | t a ie l u o | mk, km, mkm | mk, km, mkm |
+| 4 | w g eu f au | p oe h ei w | + mmkm, mkmm | + mmkm, mkmm |
+| 5 | ij v ui sch uu z | g eu f au ij | (geen nieuwe) | (geen nieuwe) |
+| 6 | ou j ch ng nk (alle letters gehad) | v ui sch uu z ou | + mmkmm, samenstellingen | (geen nieuwe) |
+| 7 | hoofdletters, eind-b/-d/-dt | **onbekend** (bron stopt hier) | + mkmmm, mmmkm | onbekend |
+
+De spelling van j, ch, ng en nk staat niet in de bron: die worden in de Bouwplaats pas gebruikt
+als de ouder ze aanzet. De **Bouwplaats volgt de spellingkolommen**, de Leesbrug de leeskolommen.
 
 **Nieuwe editie** (instapweek + 8 thema's) — **alleen** van aapnootlees.nl, niet bij Malmberg
 nagekeken; spellingvolgorde en woordstructuren onbekend:
@@ -110,30 +114,48 @@ Een "zoek de d"-opdracht zonder klank is vormen matchen en oefent de koppeling n
 heeft elke b/d-opdracht een **klanksignaal dat zonder lezen werkt**, al vanaf de eerste versie:
 
 1. de **klank-opname** van /b/ of /d/ (opnamestudio, §5) als die er is;
-2. anders het **kernwoord**: plaatje + gesproken woord via de iPad-stem (bv. 📦 "doos" voor d,
-   een eigen SVG-bal "bal" voor b). Hele woorden spreekt de iPad-stem goed uit.
+2. anders het **kernwoord**: plaatje + gesproken woord via de iPad-stem. Hele woorden spreekt
+   de iPad-stem goed uit;
+3. is er ook geen lokale Nederlandse stem, dan is het **plaatje alleen** het minimale signaal.
 
-De opnamestudio voor alleen **/b/, /d/, /p/** komt daarom al in fase 2 (zie §8); de rest in fase 3.
+Kernwoorden: **doos** voor d en **bal** voor b, allebei als **eigen SVG** (geen emoji). De doos
+is een open, lege kartonnen doos — geen strik of pakpapier: 📦 ziet er op iOS uit als een pakje,
+en "pakje" (rond Sinterklaas!) roept juist /p/ op. De bal is een gewone speelbal, geen voetbal.
+Beide zitten in de ouder-check (§7.3).
+
+De opnamestudio voor alleen **/b/, /d/, /p/** komt daarom al in fase 2a (zie §8); de rest in fase 3.
 
 ### 3.3 Opbouw in vijf stappen
 
 | Stap | Wat | Letters | Anker |
 |---|---|---|---|
-| 1 | **Alleen d**: hoor /d/ (of "doos" + 📦) → tik alle d's tussen letters die er niet op lijken (m, s, k, aa, r …); overtrekken komt erbij in fase 2c | alleen d | altijd in beeld |
-| 2 | **Alleen b**, zelfde opdrachten — pas na het halen van stap 1, **niet in dezelfde sessie** | alleen b | altijd in beeld |
+| 1 | **Alleen d**: hoor /d/ (of "doos" + doos-SVG) → tik alle d's tussen letters die er niet op lijken (m, s, k, aa, r …); overtrekken komt erbij in fase 2c | alleen d | altijd in beeld |
+| 2 | **Alleen b**, zelfde opdrachten — pas na het halen van stap 1, en **op zijn vroegst de volgende kalenderdag** | alleen b | altijd in beeld |
 | 3 | **Bed-sorteren**: losse b- en d-tegels liggen klaar (niets valt, niets beweegt weg); sleep naar het hoofdeinde (b) of voeteneinde (d), of tik tegel en dan bedkant | b + d | altijd in beeld |
-| 4 | **Hoor en kies**: plaatje + woord met gat (`_oos` bij 📦) → hoor het woord → kies **b** of **d**. Dit is een luister-/spellingtaak: het woord horen is hier de bedoeling | b + d (+ p later) | via 🛏️-knop |
-| 5 | **Lezen met minimaal paar**: woord `doos` → kies tussen 📦 en 😠 (boos). De afleider is altijd het woord met de spiegelletter, zodat b/d echt de beslissing is | b + d in woorden | weg; 🛏️ blijft |
+| 4 | **Hoor en kies**: plaatje + woord met gat (`_oos` bij de doos) → hoor het woord → kies **b** of **d**. Dit is een luister-/spellingtaak: het woord horen is hier de bedoeling | b + d (+ p later) | via 🛏️-knop |
+| 5 | **Lezen met minimaal paar**: één plaatje (doos) → kies het woord: `doos` of `boos`. Alleen het doelwoord hoeft tekenbaar te zijn; de afleider is altijd het (echte) woord met de spiegelletter, zodat b/d echt de beslissing is. Wordt niet voorgelezen vóór het antwoord | b + d in woorden | weg; 🛏️ blijft |
 
 - Stap 2+ is geblokkeerd zolang het ingestelde thema de b nog niet bevat.
-- **Volgorde van antwoorden** bij twee keuzes (stap 3–5): gebalanceerde pseudo-random volgorde,
-  hoogstens 3 keer hetzelfde op rij en nooit strikt afwisselend (b,d,b,d …). Dit vervangt voor
-  binaire opdrachten de regel "nooit twee keer na elkaar hetzelfde antwoord" (§10). Vastgelegd in
-  `lang/generate.ts`, met unit-test over 1000 reeksen.
-- **Woordkeuze** (pure lijst + tests): b/d alleen **vooraan** (in mkm kan midden niet), tot
-  het ingestelde thema eind-b/-d heeft gehad (editie 1: thema 7). Minimale paren met eenduidige
-  plaatjes, zoveel mogelijk eigen SVG: doos/boos, dak/bak, dier/bier, duik/buik, dek/bek, dal/bal.
-  Geen 🏠 (= huis), geen 🦕 (dino: niet klankzuiver, meerdere namen), geen ⚽ (= voetbal).
+- **Wat "hetzelfde antwoord" is** (voor §10):
+  - stap 1–2: het antwoord is de verzameling **posities** van de doelletters; aantal (2–4) en
+    posities wisselen per opdracht, nooit twee keer dezelfde indeling na elkaar;
+  - stap 3–5 (twee keuzes): gebalanceerde pseudo-random volgorde van b/d, **hoogstens 3 keer
+    hetzelfde op rij en hoogstens 3 wissels op rij** (dus nooit lang b,d,b,d); in stap 5 staat het
+    goede woord willekeurig links of rechts, met dezelfde regel voor de plek;
+  - de regels gelden ook over de grens voorbeeld → zelf proberen → eerste opdracht (zoals
+    RekenWereld).
+  Dit vervangt voor deze opdrachten de regel "nooit twee keer na elkaar hetzelfde antwoord" (§10).
+  Vastgelegd in `lang/generate.ts`, met unit-tests over 1000 reeksen.
+- **Woordkeuze** (pure lijst + tests):
+  - **luister-/spellingopdrachten** (stap 4, Bouwplaats): b/d **altijd vooraan**, nooit
+    achteraan — ook niet na thema 7. Bij `hon_` hoort het kind /t/; b of d kiezen is dan een
+    spellingregel (verlengen), geen klank-letterkoppeling. Unit-test;
+  - **leesopdrachten** (stap 5, Leesbrug): b/d vooraan; eind-b/-d pas vanaf het thema waarin het
+    als leesmoeilijkheid komt (editie 1: thema 7).
+  - Minimale paren met een **tekenbaar doelwoord** (eigen SVG); de afleider moet een echt,
+    kindvriendelijk woord zijn maar hoeft niet tekenbaar: doos→boos, boos→doos, bal→dal,
+    boek→doek, buik→duik, bek→dek, dak→bak. Elk paar alleen als beide woorden binnen de
+    ingestelde letters vallen. Geen bier/dier, geen emoji 🏠/🦕/⚽/📦.
 - **p** komt pas als b en d samen stabiel zijn (stap 4+), als derde tegel; vorm = b naar beneden
   gespiegeld, klank = "de fluisterversie van b".
 - In stap 5 en later verschijnen b en d af en toe in een **tweede lettervorm** (Malmberg-tip),
@@ -169,8 +191,8 @@ Nooit een stap op basis van één antwoord. Pure functies, volledig unit-getest.
 - **Fout** (geen strafpunt, geen naar geluid): de gekozen letter klapt om naar de goede kant,
   de goede bedkant licht op, de mascotte wijst. Dan nog een poging (telt niet mee).
 - **Wijzende hand na 5 s niets doen** alleen bij voordoen/zelf proberen, niet in gewone b/d-
-  opdrachten: daar zou de hand het antwoord verklappen. Wel: na 8 s niets doen pulseert de
-  🛏️-knop.
+  opdrachten: daar zou de hand het antwoord verklappen. Wel: in stap 4–5 pulseert na 8 s niets
+  doen de 🛏️-knop (in stap 1–3 staat het anker al vast in beeld).
 - **Dagelijks rondje**: bij elke start (ouder kan het uitzetten) 6 korte opdrachten uit de
   **huidige** stap (bij stap 1 dus alleen d), ~1 minuut. Kort en vaak werkt beter dan lang.
 
@@ -224,8 +246,9 @@ Een iPad-stem (Web Speech) zegt bij "b" de letternaam "bee" — wat Lijn 3 juist
 - Gedeeltelijk inspreken mag: per klank opname of terugval. Overzicht toont welke ontbreken.
 - `MediaRecorder` + `getUserMedia`, standaard beschikbaar in Safari vanaf iOS 14.5; mime-type via
   `isTypeSupported` (iOS: `audio/mp4`). Opslaan als ArrayBuffer + mime-type in IndexedDB.
-- Afspelen via Web Audio (één kanaal voor alle geluid; volgt de stil-schakelaar, net als de
-  effecten — in het oudergedeelte vermelden).
+- Afspelen van opnames en effecten via Web Audio. Let op: de kernwoorden via Web Speech zijn
+  een **tweede kanaal**; met de stil-schakelaar aan kan het ene wel en het andere niet klinken.
+  Dit wordt in de iPad-check van fase 2a nagelopen en in het oudergedeelte uitgelegd.
 - Opnemen bij voorkeur in de **beginscherm-app** (aparte opslag t.o.v. Safari); dat staat erbij.
 - **De app neemt het kind nooit op** en gebruikt geen spraakherkenning.
 - Geen export van opnames (opnieuw inspreken duurt ~5 minuten).
@@ -249,7 +272,10 @@ Een iPad-stem (Web Speech) zegt bij "b" de letternaam "bee" — wat Lijn 3 juist
   a en g is een open vraag.
 - Van het lettertype wordt niet geclaimd dat b en d exacte spiegelbeelden zijn; voor b, d, p
   gebruikt de app **eigen SVG-letters** (ook voor overtrekken), en een unit-test controleert dat
-  die gespiegeld zijn.
+  die gespiegeld zijn. Ook **in woorden** (stap 4–5, Bouwplaats, Leesbrug) worden b, d en p als
+  deze SVG-letters getekend, zodat het kind overal precies dezelfde vorm ziet; de rest van het
+  woord staat in het lettertype, op dezelfde maat en basislijn. De ouder-check (§7.3) bevat een
+  paar woorden met b/d/p om te zien of het één geheel is.
 - Kleine letters standaard; hoofdletters vanaf het thema waarin ze in de basislijn komen, of
   eerder als de ouder dat aanzet.
 - Letters ≥ 72 px in opdrachten; lettervakjes in de Bouwplaats ≥ 88 px, ook op iPad mini staand
@@ -313,7 +339,8 @@ Beide apps draaien op `hopeisdope.github.io` en delen dus localStorage, IndexedD
   iPad-stem voor lastige woorden (*ui*, *ei*, *eu*).
 - Unit-tests: `graphemes.join('') === word`; klankzuiver waar geëist; structuur klopt met de
   klanken; elk woord is bereikbaar in minstens één thema; geen plaatje dubbel; b/d-woorden volgen
-  §3.3; geen woord combineert twee letters uit één klankgroep als keuze.
+  §3.3. Generator-test: een opdracht biedt nooit twee keuzes uit dezelfde klankgroep aan.
+- De ouder-check bevat in elk geval de kernwoord-plaatjes (doos, bal) en de b/d/p-woorden.
 - Geen enge, gemene of verwarrende woorden; geen eigennamen.
 
 ## 8. Fasen
@@ -333,8 +360,12 @@ Elke fase eindigt speelbaar en live; elke commit apart gereviewd (§9).
 | **6 Voortgang & ouder** | overzicht per vaardigheid + b/d (% goed laatste 20, stap, anker); niveau-override; reset; export/import van voortgang (niet van opnames) | ouder ziet in één blik hoe het met b/d gaat |
 | **7 Portal + eindcheck** | tegel in `hopeisdope.github.io` (aparte repo, aparte toestemming); handmatige checklist op iPad en iPad mini | tegel werkt; checklist afgevinkt |
 
-**MVP voor het kind = fase 0–2a**: de b/d-hulp staat er dan al. Fase 2b–5 maken er "taal
-bouwen" van.
+**MVP voor het kind = fase 0–2a**: de b/d-hulp staat er dan al, maar alleen stap 1–3 (klank →
+één letter, en sorteren mét het anker in beeld). Het zelf ophalen zonder anker (stap 4–5) komt
+in 2b, dat **direct na 2a** wordt gebouwd. Fase 3–5 maken er "taal bouwen" van.
+
+De e2e-test van 2a speelt stap 1 → 2 → 3 door de datum een dag vooruit te zetten (regel
+"volgende kalenderdag" uit §3.3).
 
 ## 9. Werkwijze
 
@@ -351,7 +382,8 @@ bouwen" van.
 Knoppen ≥ 88×88 CSS-px; slepen altijd met tik-alternatief; `reducedMotion()`; **geen tijdsdruk**
 (niets valt of verdwijnt; flitsen: het woord komt terug als het kind wil); geen strafpunten;
 altijd ≥ 1 ster; één ding per plaatje; nooit twee opdrachten na elkaar met hetzelfde antwoord —
-**behalve** bij opdrachten met twee keuzes, waar de volgorde-regel uit §3.3 geldt.
+in de b/d-hoek bepaalt §3.3 wat "hetzelfde antwoord" is (posities bij stap 1–2, volgorde-regel bij
+twee keuzes).
 
 ## 11. Risico's
 
