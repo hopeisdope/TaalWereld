@@ -1,6 +1,6 @@
 # IMPLEMENTATION_PLAN — TaalWereld
 
-Status: **plan v3 (review-bevindingen ronde 1 en 2 verwerkt), ter review** — nog niets gebouwd.
+Status: **plan v3 — goedgekeurd door de reviewer (3 rondes)**, wacht op antwoorden van de ouder (§13) — nog niets gebouwd.
 Laatst bijgewerkt: 2026-11-30.
 
 Nederlandstalige taal-/lees-PWA voor een kind van 6 in groep 3, op iPad en iPad mini.
@@ -38,8 +38,8 @@ Twee doelen, in deze volgorde:
 - **Hakken** (gesproken woord in klanken verdelen; bij spelling met hakkaarten) en **plakken**
   (klanken samenvoegen) zijn de kern van groep 3.
 - **Lezen en spellen lopen niet gelijk op**: de meeste letters worden een thema later gespeld
-  dan gelezen (alleen r d i k aa n in hetzelfde thema), en ook nieuwe woordstructuren komen bij
-  spelling later. De app houdt daarom per thema aparte lees- en spellingsets bij.
+  dan gelezen (alleen r d i k aa n in hetzelfde thema), en mmkmm komt bij spelling later dan bij
+  lezen (mmkm/mkmm komen in thema 4 voor allebei). De app houdt daarom per thema aparte lees- en spellingsets bij.
 - **b en d**: in beide edities komt de **d een thema eerder dan de b**. Malmberg's tip bij
   letters die het kind verwart: **laat steeds maar één van de twee letters oefenen**, zodat het
   geheugen per letter wordt aangesproken; verder multisensorisch werken (letter "maken") en
@@ -111,7 +111,7 @@ oefening, en **één letter tegelijk tot die vastzit** (Malmberg).
 ### 3.2 Waar komt de klank vandaan? (signaal per opdracht)
 
 Een "zoek de d"-opdracht zonder klank is vormen matchen en oefent de koppeling niet. Daarom
-heeft elke b/d-opdracht een **klanksignaal dat zonder lezen werkt**, al vanaf de eerste versie:
+heeft elke b/d-**luister**opdracht (stap 1, 2 en 4) een **klanksignaal dat zonder lezen werkt**, al vanaf de eerste versie:
 
 1. de **klank-opname** van /b/ of /d/ (opnamestudio, §5) als die er is;
 2. anders het **kernwoord**: plaatje + gesproken woord via de iPad-stem. Hele woorden spreekt
@@ -139,7 +139,9 @@ De opnamestudio voor alleen **/b/, /d/, /p/** komt daarom al in fase 2a (zie §8
 - **Wat "hetzelfde antwoord" is** (voor §10):
   - stap 1–2: het antwoord is de verzameling **posities** van de doelletters; aantal (2–4) en
     posities wisselen per opdracht, nooit twee keer dezelfde indeling na elkaar;
-  - stap 3–5 (twee keuzes): gebalanceerde pseudo-random volgorde van b/d, **hoogstens 3 keer
+  - stap 3: de mix van b- en d-tegels wisselt per opdracht (nooit alle tegels dezelfde letter,
+    verhouding varieert);
+  - stap 4–5 (twee keuzes): gebalanceerde pseudo-random volgorde van b/d, **hoogstens 3 keer
     hetzelfde op rij en hoogstens 3 wissels op rij** (dus nooit lang b,d,b,d); in stap 5 staat het
     goede woord willekeurig links of rechts, met dezelfde regel voor de plek;
   - de regels gelden ook over de grens voorbeeld → zelf proberen → eerste opdracht (zoals
@@ -155,7 +157,8 @@ De opnamestudio voor alleen **/b/, /d/, /p/** komt daarom al in fase 2a (zie §8
   - Minimale paren met een **tekenbaar doelwoord** (eigen SVG); de afleider moet een echt,
     kindvriendelijk woord zijn maar hoeft niet tekenbaar: doos→boos, boos→doos, bal→dal,
     boek→doek, buik→duik, bek→dek, dak→bak. Elk paar alleen als beide woorden binnen de
-    ingestelde letters vallen. Geen bier/dier, geen emoji 🏠/🦕/⚽/📦.
+    ingestelde **leesset** vallen. *bek* ("snavel") en *dak* (los dak = "huis") zijn twijfelachtig
+    als doelplaatje: alleen na goedkeuring in de ouder-check, anders alleen als afleider. Geen bier/dier, geen emoji 🏠/🦕/⚽/📦.
 - **p** komt pas als b en d samen stabiel zijn (stap 4+), als derde tegel; vorm = b naar beneden
   gespiegeld, klank = "de fluisterversie van b".
 - In stap 5 en later verschijnen b en d af en toe in een **tweede lettervorm** (Malmberg-tip),
@@ -273,7 +276,8 @@ Een iPad-stem (Web Speech) zegt bij "b" de letternaam "bee" — wat Lijn 3 juist
 - Van het lettertype wordt niet geclaimd dat b en d exacte spiegelbeelden zijn; voor b, d, p
   gebruikt de app **eigen SVG-letters** (ook voor overtrekken), en een unit-test controleert dat
   die gespiegeld zijn. Ook **in woorden** (stap 4–5, Bouwplaats, Leesbrug) worden b, d en p als
-  deze SVG-letters getekend, zodat het kind overal precies dezelfde vorm ziet; de rest van het
+  deze SVG-letters getekend, zodat het kind overal precies dezelfde vorm ziet (behalve de bewuste tweede lettervorm uit
+  §3.3, die ook als SVG wordt gemaakt en op spiegeling getest); de rest van het
   woord staat in het lettertype, op dezelfde maat en basislijn. De ouder-check (§7.3) bevat een
   paar woorden met b/d/p om te zien of het één geheel is.
 - Kleine letters standaard; hoofdletters vanaf het thema waarin ze in de basislijn komen, of
