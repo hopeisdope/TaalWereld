@@ -120,9 +120,12 @@ async function openBed(page) {
     });
     await page.reload();
     await tap(page, '.play-button');
+    await page.waitForSelector('.bed-round, .map-spot');
+    const dailyFirst = (await page.locator('.bed-round').count()) === 1;
+    await tap(page, '.quit-button');
     await page.waitForSelector('.map-spot');
     await page.screenshot({ path: `${h.SP}/bed-1-map.png` });
-    r.step(1, 'Kaart: het bed staat klaar en licht op', (await page.locator('.map-spot.suggested').count()) === 1);
+    r.step(1, `Eerste ▶ van de dag: meteen het bed (dagelijks rondje: ${dailyFirst}); 🏠 → kaart met het bed dat oplicht`, dailyFirst && (await page.locator('.map-spot.suggested').count()) === 1);
 
     // Ronde 1 (stap 1, alleen d): voordoen → zelf proberen → 6 opdrachten, één fout.
     await openBed(page);
@@ -135,7 +138,21 @@ async function openBed(page) {
     r.step(3, `Alle knoppen in de ronde ≥ 88×88 px`, (await smallButtons(page)) === 0);
     let wrongShaken = false;
     let noHandInTask = true;
+    let help = null;
     const s1 = await playRound(page, 'bed-r1', async (p, i) => {
+      if (i === 1) {
+        // Twijfel? Tik op het bed: groot bed met mondjes (b lippen, d tong) en het handen-bed.
+        await tap(p, '.anchor-tap');
+        await p.waitForSelector('.anchor-pop');
+        help = await p.evaluate(() => ({
+          mouths: [...document.querySelectorAll('.anchor-pop .mouth-svg')].map((m) => m.getAttribute('class')).join(' '),
+          hands: !!document.querySelector('.anchor-pop .hands-svg'),
+          focus: document.querySelector('.anchor-pop .bed')?.className,
+        }));
+        await p.screenshot({ path: `${h.SP}/bed-help.png` });
+        await tap(p, '.anchor-pop');
+        await p.waitForSelector('.anchor-pop', { state: 'detached' });
+      }
       if (i === 0) {
         await tap(p, '.hunt-grid .letter-tile:not([data-letter="d"])');
         await sleep(300);
@@ -147,6 +164,8 @@ async function openBed(page) {
     });
     r.step(4, `Voordoen (${s1.watch}) en zelf proberen (${s1.try}) eerst; hand bij zelf proberen na 5 s: ${s1.handInTry}`, s1.watch === 1 && s1.try === 1 && s1.handInTry);
     r.step(5, 'Fout tikken: tegel grijs en schudt; ook na 6 s geen hand die het antwoord verklapt', wrongShaken && noHandInTask);
+    r.step('5b', `Stap 1, tik op het bed: hulp met alleen de d (bed ${help?.focus}, mondje: ${help?.mouths}, handen-bed: ${help?.hands})`,
+      !!help && /focus-d/.test(help.focus) && /mouth-d/.test(help.mouths) && !/mouth-b/.test(help.mouths) && !help.hands);
     let data = await saved(page);
     r.step(6, `Na ronde 1: 6 opdrachten geteld (${data.progress.bd.inStep}), 1 fout in het rapport, 1 bouwsteen`, data.progress.bd.inStep === 6 && data.progress.bd.report.filter((x) => !x).length === 1 && data.progress.bricks === 1);
 
@@ -163,29 +182,44 @@ async function openBed(page) {
     await tap(page, '.quit-button');
     await page.waitForSelector('.map-spot');
 
-    // Volgende dag: stap 2, alleen b, met eigen voorbeeld.
+    // Volgende dag: ▶ gaat meteen naar het bed (dagelijks rondje): stap 2, alleen b, met eigen voorbeeld.
+    await tap(page, '.map-back');
+    await page.waitForSelector('.play-button');
     await page.clock.setFixedTime(DAY2);
-    await openBed(page);
+    await tap(page, '.play-button');
+    await page.waitForSelector('.bed-round, .map-spot');
+    const dailyDay2 = (await page.locator('.bed-round').count()) === 1;
     const b = await page.evaluate(() => ({
       signal: document.querySelector('.signal-card')?.dataset.signal,
       focus: document.querySelector('.anchor-area .bed')?.className,
       mode: document.querySelector('.bed-round')?.dataset.mode,
     }));
     await page.screenshot({ path: `${h.SP}/bed-2-b.png` });
-    r.step(9, `Dag 2: stap 2 (b), b-kant uitgelicht, nieuw voorbeeld (${b.mode})`, b.signal === 'b' && /focus-b/.test(b.focus) && b.mode === 'watch');
+    r.step(9, `Dag 2: ▶ meteen naar het bed (${dailyDay2}); stap 2 (b), b-kant uitgelicht, nieuw voorbeeld (${b.mode})`, dailyDay2 && b.signal === 'b' && /focus-b/.test(b.focus) && b.mode === 'watch');
     const tilesB = await page.evaluate(() => [...document.querySelectorAll('.hunt-grid .letter-tile')].map((t) => t.dataset.letter));
     r.step(10, 'Stap 2: nooit een d in beeld', !tilesB.includes('d'));
     await playRound(page, 'bed-r3');
+    // Het rondje van vandaag is gedaan: ▶ gaat nu naar de kaart.
+    await tap(page, '.map-back');
+    await tap(page, '.play-button');
+    await page.waitForSelector('.bed-round, .map-spot');
+    const mapAfterDaily = (await page.locator('.map-spot').count()) === 1;
     await openBed(page);
     await playRound(page, 'bed-r4');
     data = await saved(page);
-    r.step(11, `Stap 2 gehaald → stap ${data.progress.bd.step}`, data.progress.bd.step === 3);
+    r.step(11, `Na het rondje van vandaag gaat ▶ naar de kaart (${mapAfterDaily}); stap 2 gehaald → stap ${data.progress.bd.step}`, mapAfterDaily && data.progress.bd.step === 3);
 
     // Stap 3: sorteren naar het bed, met echt slepen, tikken en één verkeerde kant.
     await openBed(page);
     let wrongSide = false;
+    let sortHelp = false;
     const s5 = await playRound(page, 'bed-r5-sort', async (p, i) => {
       if (i === 0) {
+        await tap(p, '.anchor-button');
+        await p.waitForSelector('.anchor-pop');
+        sortHelp = await p.evaluate(() => document.querySelectorAll('.anchor-pop .mouth-svg').length === 2 && !!document.querySelector('.anchor-pop .hands-svg'));
+        await tap(p, '.anchor-pop');
+        await p.waitForSelector('.anchor-pop', { state: 'detached' });
         const tile = p.locator('.sort-tray .sort-tile').first();
         const letter = await tile.getAttribute('data-letter');
         const other = letter === 'b' ? 'd' : 'b';
@@ -197,7 +231,7 @@ async function openBed(page) {
     });
     data = await saved(page);
     const fourInBed = data.progress.bd.inStep === 6;
-    r.step(12, `Stap 3: voordoen (${s5.watch}), slepen + tikken werkt, verkeerde kant licht de goede kant op`, s5.watch === 1 && wrongSide && fourInBed);
+    r.step(12, `Stap 3: voordoen (${s5.watch}), slepen + tikken werkt, verkeerde kant licht de goede kant op; 🛏️ geeft de volledige hulp (${sortHelp})`, s5.watch === 1 && wrongSide && fourInBed && sortHelp);
     await page.screenshot({ path: `${h.SP}/bed-3-map.png` });
     r.step(13, `Bouwstenen op de kaart: ${await page.locator('.brick-pile .brick').count()}`, (await page.locator('.brick-pile .brick').count()) === 5);
 
@@ -229,6 +263,7 @@ async function openBed(page) {
     await tap(page, '.play-button');
     await openBed(page);
     let hearOk = false;
+    let anchorBack = null;
     let pulse = false;
     let flipped = false;
     let spokenEarly = false;
@@ -249,16 +284,26 @@ async function openBed(page) {
         flipped = (await p.locator('.choice-tile.wrong.flip-hint').count()) === 1;
         await p.screenshot({ path: `${h.SP}/bed-r6-hear.png` });
       }
+      if (i === 1) {
+        // Tweede fout op rij (eerste poging): daarna staat het bed weer vast in beeld.
+        const word = await p.evaluate(() => document.querySelector('.hear-task .picture').dataset.picture);
+        await tap(p, `.choice-tile:not([data-letter="${word[0]}"])`);
+        await sleep(150);
+      }
+      if (i === 2 || i === 5) {
+        const fixed = await p.evaluate(() => !!document.querySelector('.anchor-area .anchor-tap'));
+        anchorBack = { ...(anchorBack || {}), [i]: fixed };
+      }
     });
     r.step(16, `Stap 4 (hoor en kies): voordoen (${s6.watch}), woord met gat en b/d-keuze, bed via de knop`, s6.watch === 1 && hearOk);
+    r.step('16b', `Stap 4: na 2 fouten op rij staat het bed weer vast in beeld (${anchorBack?.[2]}) en na 3 opdrachten weer achter de knop (${anchorBack?.[5] === false})`, anchorBack?.[2] === true && anchorBack?.[5] === false);
     r.step(17, `Stap 4: na 8 s pulseert de 🛏️-knop (${pulse}); foute letter klapt om (${flipped})`, pulse && flipped);
     await tap(page, '.map-spot');
     await page.waitForSelector('.bed-round');
     await waitTask(page);
     await tap(page, '.anchor-button');
-    const pop = (await page.locator('.anchor-pop .bed').count()) === 1;
-    // (Het bed weer vast in beeld na 2 fouten op rij is unit-getest in tests/bd.test.ts.)
-    r.step(18, 'Stap 4: de 🛏️-knop toont het bed', pop);
+    const pop = await page.evaluate(() => !!document.querySelector('.anchor-pop .bed.focus-both') && document.querySelectorAll('.anchor-pop .mouth-svg').length === 2 && !!document.querySelector('.anchor-pop .hands-svg'));
+    r.step(18, 'Stap 4: de 🛏️-knop toont het bed met beide mondjes en het handen-bed', pop);
     await tap(page, '.quit-button');
 
     await page.evaluate(() => {

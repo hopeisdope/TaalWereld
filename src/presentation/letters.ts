@@ -25,6 +25,14 @@ const UPM = 2048;
 export type MirrorLetter = 'b' | 'd' | 'p';
 
 /**
+ * Tweede lettervorm van de b: "stok en bal" (een rechte stok met een rond bolletje), als lijnen.
+ * Zelfde breedte en basislijn als de Andika-b, dus d en p ontstaan met dezelfde spiegelingen.
+ * Dit zijn ook de lijnen voor het overtrekken: eerst de stok, dan het bolletje.
+ */
+export const FORM2 = { stickX: 240, stickTop: 1515, stickBottom: 60, bowlX: 650, bowlY: 500, bowlR: 410, stroke: 170 } as const;
+const FORM2_SHAPE = `<path d="M${FORM2.stickX} ${FORM2.stickTop} V${FORM2.stickBottom}"/><circle cx="${FORM2.bowlX}" cy="${FORM2.bowlY}" r="${FORM2.bowlR}"/>`;
+
+/**
  * SVG-transform die de b-contour (font-eenheden, y omhoog) in SVG-coördinaten (y omlaag)
  * zet als b, d of p. Puur; ook gebruikt door de test op spiegeling.
  */
@@ -45,7 +53,7 @@ export function isMirrorLetter(g: string): g is MirrorLetter {
 }
 
 /** Losse letter als SVG; breedte en hoogte in em, zodat hij met de tekst meeschaalt. */
-export function letterSvg(letter: MirrorLetter, extraClass = ''): SVGSVGElement {
+export function letterSvg(letter: MirrorLetter, extraClass = '', form: 1 | 2 = 1): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', `0 ${-TOP} ${ADVANCE} ${TOP - BOTTOM}`);
   svg.setAttribute('class', `glyph glyph-${letter} ${extraClass}`.trim());
@@ -54,7 +62,11 @@ export function letterSvg(letter: MirrorLetter, extraClass = ''): SVGSVGElement 
   svg.style.width = `${ADVANCE / UPM}em`;
   svg.style.height = `${(TOP - BOTTOM) / UPM}em`;
   svg.style.verticalAlign = `${BOTTOM / UPM}em`;
-  svg.innerHTML = `<path d="${B_PATH}" transform="${glyphTransform(letter)}"/>`;
+  svg.innerHTML =
+    form === 1
+      ? `<path d="${B_PATH}" transform="${glyphTransform(letter)}"/>`
+      : `<g class="form2" transform="${glyphTransform(letter)}" stroke-width="${FORM2.stroke}">${FORM2_SHAPE}</g>`;
+  if (form === 2) svg.classList.add('form-2');
   return svg;
 }
 
@@ -62,14 +74,14 @@ export function letterSvg(letter: MirrorLetter, extraClass = ''): SVGSVGElement 
  * Een woord in de leesletter: b, d en p als SVG, de rest in het lettertype.
  * `data-word` maakt het woord vindbaar voor tests zonder de tekst te lezen.
  */
-export function wordEl(graphemes: readonly string[], extraClass = ''): HTMLElement {
+export function wordEl(graphemes: readonly string[], extraClass = '', form: 1 | 2 = 1): HTMLElement {
   const span = document.createElement('span');
   span.className = `word ${extraClass}`.trim();
   span.dataset.word = graphemes.join('');
   span.setAttribute('aria-label', graphemes.join(''));
   for (const g of graphemes) {
     for (const ch of g) {
-      if (isMirrorLetter(ch)) span.append(letterSvg(ch));
+      if (isMirrorLetter(ch)) span.append(letterSvg(ch, '', form));
       else {
         const t = document.createElement('span');
         t.className = 'ch';

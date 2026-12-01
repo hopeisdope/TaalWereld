@@ -198,3 +198,15 @@ describe('welke stap kan met de ingestelde letters', () => {
     expect(maxPlayableStep(known({ edition: 'e1', theme: 3 }))).toBe(5);
   });
 });
+
+describe('tweede lettervorm (stap 5)', () => {
+  it('elke derde leesopdracht in de tweede vorm, nooit de eerste', () => {
+    const forms = buildRound(5, 9, { known: SAFE, rng: rngFrom(12) }).map((t) => (t.kind === 'read' ? t.form : 0));
+    expect(forms).toEqual([1, 1, 2, 1, 1, 2, 1, 1, 2]);
+  });
+
+  it('met voordoen en zelf proberen vooraf: geteld vanaf de eerste opdracht die meetelt', () => {
+    const forms = buildRound(5, 8, { known: SAFE, rng: rngFrom(13), leadIn: 2 }).map((t) => (t.kind === 'read' ? t.form : 0));
+    expect(forms).toEqual([1, 1, 1, 1, 2, 1, 1, 2]);
+  });
+});

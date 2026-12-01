@@ -15,6 +15,10 @@ export interface Settings {
   approvedPictures: string[];
   /** Voorbeelden die het kind al heeft gezien (soort opdracht). */
   seenDemos: string[];
+  /** Dagelijks rondje: de eerste ▶ van de dag gaat meteen naar het bed (plan §3.6). */
+  dailyRound: boolean;
+  /** Dag (JJJJ-MM-DD) waarop het dagelijkse rondje voor het laatst is afgemaakt. */
+  lastDaily?: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -23,6 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
   curriculumChosen: false,
   approvedPictures: [],
   seenDemos: [],
+  dailyRound: true,
 };
 
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
@@ -36,7 +41,14 @@ export function parseSettings(raw: unknown): Settings {
     curriculumChosen: d.curriculumChosen === true,
     approvedPictures: strings(d.approvedPictures),
     seenDemos: strings(d.seenDemos),
+    dailyRound: d.dailyRound !== false,
+    ...(typeof d.lastDaily === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.lastDaily) ? { lastDaily: d.lastDaily } : {}),
   };
+}
+
+/** Is het dagelijkse rondje vandaag nog niet gedaan? */
+export function dailyDue(settings: Settings, today: string): boolean {
+  return settings.dailyRound && settings.lastDaily !== today;
 }
 
 export interface Progress {

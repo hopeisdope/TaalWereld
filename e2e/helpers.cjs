@@ -80,4 +80,12 @@ async function fakeDutchVoice(ctx) {
   });
 }
 
-module.exports = { APP_URL, SP, sleep, reporter, tap, launch, openParents, fakeDutchVoice };
+/** ▶ op het startscherm en naar de kaart; opent het dagelijkse rondje het bed, dan via 🏠 terug. */
+async function toMap(page) {
+  await tap(page, '.play-button');
+  await page.waitForSelector('.bed-round, .map-spot');
+  if (await page.locator('.bed-round').count()) await tap(page, '.quit-button');
+  await page.waitForSelector('.map-spot');
+}
+
+module.exports = { APP_URL, SP, sleep, reporter, tap, launch, openParents, fakeDutchVoice, toMap };

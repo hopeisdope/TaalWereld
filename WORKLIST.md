@@ -5,6 +5,8 @@ Lees aan het begin van elke sessie; bijwerken wanneer iets klaar is of erbij kom
 ## Nu
 
 - [ ] Eerste test met het kind (zie HANDOFF.md: wat observeren)
+- [ ] Ouder-check: het handen-bed (duim aan de goede kant, handpalmen naar je toe) en de mondjes
+  één keer nakijken (tik in het spel op het bed in stap 3 of op 🛏️)
 - [ ] Ouder-check: plaatjes nakijken in het oudergedeelte (vooral `dam`, emoji's op de iPad) en
   `bas` als afleider bij `das` (kent het kind dat woord? hoeft alleen afgewezen te worden)
 - [ ] Korte iPad-check na 2a: geluid (opname via Web Audio vs. iPad-stem, stil-schakelaar),
@@ -12,8 +14,6 @@ Lees aan het begin van elke sessie; bijwerken wanneer iets klaar is of erbij kom
 
 ## Volgende
 
-- [ ] Fase 2b (rest): tweede lettervorm, dagelijks rondje, handen-bed, mond (stap 4–5 zelf zit al in 2a);
-  e2e dat het bed na 2 fouten op rij weer vast in beeld komt (nu alleen unit-getest)
 - [ ] Fase 2c: overtrekken b, d (p)
 - [ ] Fase 3–7 zie `IMPLEMENTATION_PLAN.md` §8
 - [ ] Offline-e2e (koude start zonder netwerk, update) als suite in `e2e/`; Pages-URL op iPad
@@ -30,6 +30,9 @@ en schrijfletter op school, mascotte en naam, werken op `main` of op een branch.
 ## Klaar
 
 - [x] Plan v3 goedgekeurd door de reviewer (2026-11-30)
+- [x] Fase 2b: hulp bij het bed (tik op het bed of 🛏️: groot bed met mondjes en het handen-bed),
+  mondje bij het klanksignaal, dagelijks rondje (eerste ▶ van de dag → meteen het bed; ouder kan
+  het uitzetten), tweede lettervorm (stok en bal) bij elke derde leesopdracht in stap 5
 - [x] Fase 2a: het bed speelbaar — stap 1–3 (en al stap 4–5), bed-anker, voordoen → zelf
   proberen, kernwoord-signaal, opnamestudio /d/ /b/ /p/, ouder kiest editie + thema, b/d-overzicht,
   plaatjes nakijken, bouwstenen; e2e `bed.cjs`, `studio.cjs` en `layout.cjs`

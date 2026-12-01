@@ -2,7 +2,7 @@ import { known } from '../lang/curriculum';
 import { buildRound, maxPlayableStep, STEP_KIND, type BdTask, type Step } from '../lang/generate';
 import { KEYWORDS } from '../lang/lexicon';
 import { ADAPTIVE_RULES, anchorMode, effectiveStep, localDay, recordFirstAttempt } from '../state/bd';
-import { INITIAL_PROGRESS, parseProgress, parseSettings, rememberAnswer, starsFor, type Progress, type Settings } from '../state/settings';
+import { dailyDue, INITIAL_PROGRESS, parseProgress, parseSettings, rememberAnswer, starsFor, type Progress, type Settings } from '../state/settings';
 import { deleteRecording, listRecordings } from '../storage/recordings';
 import { type Storage } from '../storage/storage';
 import { playKlankOrKeyword } from './klank';
@@ -73,7 +73,9 @@ export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = 
   };
 
 
-  const goStart = () => show(startScreen(settings.sound, goMap, toggleSound, () => openParentGate(ui, rng, goParents), leaveToPortal));
+  /** ▶ op het startscherm: de eerste keer van de dag meteen een rondje in het bed. */
+  const play = () => (dailyDue(settings, today()) && playedStep() > 0 ? goBed() : goMap());
+  const goStart = () => show(startScreen(settings.sound, play, toggleSound, () => openParentGate(ui, rng, goParents), leaveToPortal));
   const goMap = () => show(mapScreen(progress.bricks, playedStep() > 0, goBed, goStart, leaveToPortal));
 
   const goBed = () => {
@@ -88,6 +90,7 @@ export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = 
       previousSides: progress.lastSides,
       previousWords: progress.lastWords,
       approvedPictures: settings.approvedPictures,
+      leadIn: demo ? 2 : 0,
     });
     let stars: 1 | 2 | 3 = 1;
     show(
@@ -114,6 +117,8 @@ export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = 
         onRoundDone: (mistakes) => {
           stars = starsFor(mistakes);
           progress = { ...progress, bricks: progress.bricks + 1 };
+          // Elke afgemaakte ronde telt als het rondje van vandaag (ook via de kaart).
+          settings = { ...settings, lastDaily: today() };
           save();
         },
         onFinish: () => show(resultScreen(stars, progress.bricks, goMap)),
@@ -144,6 +149,7 @@ export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = 
           maxStep: maxStep(),
           anchor: anchorMode(progress.bd, step || 1),
           approvedPictures: settings.approvedPictures,
+          dailyRound: settings.dailyRound,
           recordings,
         },
         {
@@ -158,6 +164,10 @@ export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = 
             progress = { ...progress, bd: locked ? { ...bd, locked } : bd };
             save();
             goParents();
+          },
+          setDailyRound: (on) => {
+            settings = { ...settings, dailyRound: on };
+            save();
           },
           approvePicture: (word, on) => {
             const others = settings.approvedPictures.filter((w) => w !== word);

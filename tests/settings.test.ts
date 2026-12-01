@@ -3,7 +3,7 @@ import { DEFAULT_CURRICULUM } from '../src/lang/curriculum';
 import { INITIAL_BD } from '../src/state/bd';
 import { known } from '../src/lang/curriculum';
 import { answerKey, answerSide, buildRound, orderOk, type Step } from '../src/lang/generate';
-import { DEFAULT_SETTINGS, INITIAL_PROGRESS, parseProgress, parseSettings, rememberAnswer, starsFor } from '../src/state/settings';
+import { dailyDue, DEFAULT_SETTINGS, INITIAL_PROGRESS, parseProgress, parseSettings, rememberAnswer, starsFor } from '../src/state/settings';
 
 describe('instellingen en voortgang', () => {
   it('kapotte of lege opslag → standaard', () => {
@@ -14,7 +14,7 @@ describe('instellingen en voortgang', () => {
   });
 
   it('geldige data blijft gelijk na opslaan en terugladen', () => {
-    const settings = { sound: false, curriculum: { edition: 'e1' as const, theme: 3, extraOn: [], extraOff: [] }, curriculumChosen: true, approvedPictures: ['dak'], seenDemos: ['hunt-d'] };
+    const settings = { sound: false, curriculum: { edition: 'e1' as const, theme: 3, extraOn: [], extraOff: [] }, curriculumChosen: true, approvedPictures: ['dak'], seenDemos: ['hunt-d'], dailyRound: true, lastDaily: '2026-12-01' };
     expect(parseSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
     const progress = { bd: { ...INITIAL_BD, step: 3 as const }, bricks: 4, lastKeys: ['b2', 'b1'], lastSides: [], lastWords: ['doos'] };
     expect(parseProgress(JSON.parse(JSON.stringify(progress)))).toEqual(progress);
@@ -60,5 +60,15 @@ describe('antwoorden onthouden over rondes heen', () => {
         expect(orderOk(sides), `stap ${step}`).toBe(true);
       }
     }
+  });
+});
+
+describe('dagelijks rondje', () => {
+  it('één keer per dag; uit te zetten door de ouder', () => {
+    expect(dailyDue(DEFAULT_SETTINGS, '2026-12-01')).toBe(true);
+    expect(dailyDue({ ...DEFAULT_SETTINGS, lastDaily: '2026-12-01' }, '2026-12-01')).toBe(false);
+    expect(dailyDue({ ...DEFAULT_SETTINGS, lastDaily: '2026-11-30' }, '2026-12-01')).toBe(true);
+    expect(dailyDue({ ...DEFAULT_SETTINGS, dailyRound: false }, '2026-12-01')).toBe(false);
+    expect(parseSettings({ lastDaily: 'gisteren' }).lastDaily).toBeUndefined();
   });
 });

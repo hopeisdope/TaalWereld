@@ -19,6 +19,7 @@ export interface ParentInfo {
   maxStep: PlayableStep;
   anchor: AnchorMode;
   approvedPictures: readonly string[];
+  dailyRound: boolean;
   recordings: readonly string[];
 }
 
@@ -26,6 +27,7 @@ export interface ParentActions {
   setCurriculum(choice: CurriculumChoice): void;
   lockStep(step: Step | null): void;
   approvePicture(word: string, on: boolean): void;
+  setDailyRound(on: boolean): void;
   recordingsChanged(): void;
   deleteRecording(id: string): void;
   reset(): void;
@@ -134,6 +136,18 @@ function bdSection(info: ParentInfo, actions: ParentActions): HTMLElement {
       `Volgende stap bij ${ADAPTIVE_RULES.promoteAt} van de laatste ${ADAPTIVE_RULES.window} goed; een stap terug bij minder dan ${ADAPTIVE_RULES.demoteBelow} van ${ADAPTIVE_RULES.window}. Alleen de eerste poging telt.`,
     ),
     el('div', { class: 'row' }, lock),
+    dailyToggle(info, actions),
+  );
+}
+
+function dailyToggle(info: ParentInfo, actions: ParentActions): HTMLElement {
+  const box = el('input', { type: 'checkbox', checked: info.dailyRound }) as HTMLInputElement;
+  box.addEventListener('change', () => actions.setDailyRound(box.checked));
+  return el(
+    'label',
+    { class: 'toggle' },
+    box,
+    ' Dagelijks rondje: de eerste keer spelen op een dag begint meteen met één rondje in het bed (± 1 minuut). Kort en vaak werkt beter dan lang.',
   );
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEXICON } from '../src/lang/lexicon';
-import { ADVANCE, glyphTransform, X_HEIGHT } from '../src/presentation/letters';
+import { ADVANCE, FORM2, glyphTransform, X_HEIGHT } from '../src/presentation/letters';
 import { PICTURE_IDS } from '../src/presentation/pictures';
 
 /** Pas een SVG-transform ("translate(a b) scale(c d)") toe op een punt. */
@@ -41,5 +41,19 @@ describe('SVG-letters b, d, p', () => {
 describe('plaatjes', () => {
   it('elk plaatje uit de woordenlijst bestaat', () => {
     for (const w of LEXICON) if (w.picture) expect(PICTURE_IDS, w.word).toContain(w.picture);
+  });
+});
+
+describe('tweede lettervorm (stok en bal)', () => {
+  it('past met lijndikte en al binnen dezelfde breedte en hoogte (ook als d en p)', () => {
+    const half = FORM2.stroke / 2;
+    expect(FORM2.stickX - half).toBeGreaterThanOrEqual(0);
+    expect(FORM2.bowlX + FORM2.bowlR + half).toBeLessThanOrEqual(ADVANCE);
+    expect(FORM2.bowlX - FORM2.bowlR).toBe(FORM2.stickX); // bolletje raakt de stok
+    expect(FORM2.bowlY + FORM2.bowlR).toBeLessThanOrEqual(X_HEIGHT); // bolletje binnen de x-hoogte
+    expect(FORM2.bowlY - FORM2.bowlR - half).toBeGreaterThanOrEqual(0); // niet onder de basislijn
+    // p: de stok gaat onder de basislijn tot (stickTop − x-hoogte); met lijndikte binnen −600.
+    expect(FORM2.stickTop - X_HEIGHT + half).toBeLessThanOrEqual(600);
+    expect(FORM2.stickTop + half).toBeLessThanOrEqual(1700);
   });
 });

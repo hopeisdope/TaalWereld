@@ -226,7 +226,7 @@ export function readInteraction(task: Extract<BdTask, { kind: 'read' }>, cb: Int
   const target = lookup(task.word)!;
   let done = false;
   const buttons = task.choices.map((w) => {
-    const b = el('button', { type: 'button', class: 'word-choice', 'data-choice': w, 'aria-label': 'woord' }, wordEl(lookup(w)!.graphemes));
+    const b = el('button', { type: 'button', class: `word-choice form-${task.form}`, 'data-choice': w, 'aria-label': 'woord' }, wordEl(lookup(w)!.graphemes, '', task.form));
     b.addEventListener('click', () => {
       if (done || b.classList.contains('wrong')) return;
       if (w === task.answer) {

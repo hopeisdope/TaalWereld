@@ -17,12 +17,22 @@ Laatst bijgewerkt: 2026-12-01 (nachtsessie, de ouder slaapt).
   (plaatje, doos of boos). Oudergedeelte: editie/thema, b/d-overzicht, stap vastzetten, klanken
   inspreken (d, b, p), plaatjes nakijken.
 
+- Fase 2b klaar: tik op het bed (of 🛏️) voor hulp met mondjes en het handen-bed; de eerste ▶ van
+  de dag start meteen een rondje in het bed (uit te zetten bij de ouders); in stap 5 staat elke
+  derde opdracht in een tweede lettervorm (stok en bal).
+  In stap 1–2 toont de hulp alleen de letter van de opdracht (één letter tegelijk); het volledige
+  venster met beide mondjes en het handen-bed komt vanaf stap 3.
+- Afwijking van het plan: het handen-bed is een stilstaand plaatje, geen animatie (eerst kijken of
+  het kind het zo snapt).
+- Nog niet: fase 2c (overtrekken) en verder.
+
 ## Wat observeren bij de eerste keer spelen
 - Snapt het kind zonder uitleg wat het moet doen na het voordoen (👀) en zelf proberen (🙋)?
 - Herkent het de doos en de bal; zegt het "doos" en niet "pakje"/"kist"?
 - Kijkt het naar het bed als het twijfelt? Wordt het bed een kruk (altijd eerst kijken)?
 - Slepen of tikken naar het bed: wat doet het kind uit zichzelf?
-- Is een ronde van 6 opdrachten te lang of te kort?
+- Is een ronde van 6 opdrachten te lang of te kort? Vindt het kind het dagelijkse rondje fijn of irritant?
+- Begrijpt het kind het handen-bed (duimen omhoog, handpalmen naar zich toe)?
 
 ## Zo test je
 ```bash

@@ -27,13 +27,12 @@ const RW = JSON.stringify({ schemaVersion: 2, progress: { voetstappen: { stars: 
     });
     r.step(2, 'Lettertype Andika is geladen (meegeleverd)', font);
 
-    await tap(page, '.play-button');
-    await page.waitForSelector('.map');
+    await h.toMap(page);
     await page.screenshot({ path: `${h.SP}/start-2-map.png` });
     const small = await page.evaluate(() =>
       [...document.querySelectorAll('.map button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width < 88 || r.height < 88).length,
     );
-    r.step(3, 'Speelknop → kaart; alle knoppen op de kaart ≥ 88×88 px', small === 0);
+    r.step(3, 'Speelknop → (dagelijks rondje →) kaart; alle knoppen op de kaart ≥ 88×88 px', small === 0);
 
     await tap(page, '.map .map-back');
     await page.waitForSelector('.play-button');

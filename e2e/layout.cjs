@@ -23,7 +23,7 @@ const outOfView = (page) =>
 async function atStep(page, step) {
   await page.evaluate((s) => {
     const d = JSON.parse(localStorage.getItem('taalwereld:v1') || 'null') ?? { app: 'taalwereld', schemaVersion: 1, progress: {}, settings: {}, updatedAt: 'x' };
-    d.settings = { ...d.settings, seenDemos: ['hunt-d', 'hunt-b', 'sort', 'hear', 'read'] };
+    d.settings = { ...d.settings, seenDemos: ['hunt-d', 'hunt-b', 'sort', 'hear', 'read'], dailyRound: false };
     d.progress = { ...d.progress, bd: { step: s, recent: [], inStep: 0, anchorHold: 0, errorsInRow: 0, report: [], step2From: '2000-01-01' } };
     localStorage.setItem('taalwereld:v1', JSON.stringify(d));
   }, step);

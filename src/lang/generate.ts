@@ -24,7 +24,10 @@ export type BdTask =
   /** Hoor `word` en kies de eerste letter. `choices` = links, rechts. */
   | { kind: 'hear'; word: string; answer: BD; choices: readonly [BD, BD] }
   /** Zie het plaatje van `word` en kies het woord. `choices` = links, rechts. */
-  | { kind: 'read'; word: string; answer: string; choices: readonly [string, string] };
+  /** `form`: 1 = de gewone leesletter, 2 = de tweede lettervorm (plan §3.3, Malmberg-tip). */
+  | { kind: 'read'; word: string; answer: string; choices: readonly [string, string]; form: LetterForm };
+
+export type LetterForm = 1 | 2;
 
 export const STEP_KIND = { 1: 'hunt', 2: 'hunt', 3: 'sort', 4: 'hear', 5: 'read' } as const;
 
@@ -37,6 +40,8 @@ export const ORDER_RULES = {
   huntTiles: 8,
   huntTargets: [2, 4] as const,
   sortTiles: 4,
+  /** In stap 5 staat elke zoveelste opdracht in de tweede lettervorm. */
+  secondFormEvery: 3,
   /** Minimaal aantal verschillende afleiders bij het zoeken (uit de bekende letters). */
   minDistractors: 2,
   /** Minimaal aantal woorden per letter voor stap 4 en 5 (anders raadt het kind op het plaatje). */
@@ -184,6 +189,8 @@ export interface RoundInput {
   /** Woorden van de laatste opdrachten (niet direct herhalen). */
   previousWords?: readonly string[];
   approvedPictures?: readonly string[];
+  /** Zoveel opdrachten vooraf tellen niet mee (voordoen + zelf proberen). */
+  leadIn?: number;
 }
 
 /** Een ronde van `count` opdrachten voor `step`. Het eerste kan als voorbeeld dienen. */
@@ -269,8 +276,15 @@ function hearRound(count: number, input: RoundInput): BdTask[] {
 
 function readRound(count: number, input: RoundInput): BdTask[] {
   const pool = readPool(input.known, input.approvedPictures);
+  const every = ORDER_RULES.secondFormEvery;
+  let i = -(input.leadIn ?? 0);
   return choiceRound(count, input, pool, (word, side) => {
     const mirror = mirrorWord(word)!.word;
-    return { kind: 'read', word: word.word, answer: word.word, choices: side === 'left' ? [word.word, mirror] : [mirror, word.word] };
+    // Af en toe de tweede lettervorm, zodat het kind de vorm herkent en niet één plaatje onthoudt.
+    // Geteld vanaf de eerste opdracht die meetelt: voordoen en zelf proberen gewoon, en ook de
+    // eerste echte opdracht nooit in de tweede vorm.
+    const n = i++;
+    const form: LetterForm = n >= 0 && n % every === every - 1 ? 2 : 1;
+    return { kind: 'read', word: word.word, answer: word.word, choices: side === 'left' ? [word.word, mirror] : [mirror, word.word], form };
   });
 }

@@ -12,8 +12,7 @@ const { sleep, tap } = h;
   try {
     await page.goto(h.APP_URL);
     await page.waitForSelector('.play-button');
-    await tap(page, '.play-button'); // eerste aanraking: geluid aan
-    await page.waitForSelector('.map-spot');
+    await h.toMap(page); // eerste aanraking: geluid aan
     await tap(page, '.map-back');
     // Houd bij welke microfoon-streams er zijn, om te zien dat ze echt stoppen.
     await page.evaluate(() => {
@@ -67,7 +66,7 @@ const { sleep, tap } = h;
       AudioBufferSourceNode.prototype.start = function (...a) { window.__buffers++; return start.apply(this, a); };
     });
     await tap(page, '.parent-header .text-button');
-    await tap(page, '.play-button');
+    await h.toMap(page);
     await tap(page, '.map-spot');
     await page.waitForSelector('.signal-card');
     await sleep(800);

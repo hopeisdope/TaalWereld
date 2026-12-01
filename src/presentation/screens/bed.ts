@@ -13,6 +13,9 @@ import type { AnchorMode } from '../../state/bd';
 import { bedEl, type BedFocus } from '../bed';
 import { bigButton, el } from '../dom';
 import { floatingHand, wait } from '../hand';
+import { handsSvg } from '../hands';
+import { letterSvg } from '../letters';
+import { mouthSvg } from '../mouth';
 import { hearInteraction, huntInteraction, readInteraction, sortInteraction, type BdInteraction, type InteractionCallbacks } from '../interactions';
 import { mascot, setPose } from '../mascot';
 import { houseSvg } from '../portal';
@@ -46,6 +49,8 @@ export interface BedRoundOptions {
 const IDLE_HAND_MS = 5000;
 const IDLE_ANCHOR_MS = 8000;
 const NEXT_MS = 900;
+/** Het hulpvenster sluit vanzelf na zo lang (of met een tik). */
+const POP_MS = 6000;
 
 export function bedRoundScreen(opts: BedRoundOptions): Screen {
   const { tasks, step } = opts;
@@ -65,7 +70,7 @@ export function bedRoundScreen(opts: BedRoundOptions): Screen {
   const dots = el('div', { class: 'dots', 'aria-hidden': 'true' }, ...Array.from({ length: counted }, () => el('span', { class: 'dot' })));
   const replay = bigButton('🔊', () => opts.signal(tasks[index]), 'icon-button replay-button');
   replay.setAttribute('aria-label', 'Nog een keer');
-  const anchorButton = bigButton('🛏️', () => showAnchorPop(), 'icon-button anchor-button');
+  const anchorButton = bigButton('🛏️', () => showAnchorPop(focusFor(tasks[index])), 'icon-button anchor-button');
   anchorButton.setAttribute('aria-label', 'Het bed');
   const badge = el('div', { class: 'mode-badge', 'aria-hidden': 'true' });
   const topbar = el('div', { class: 'topbar' }, quit, badge, dots, el('div', { class: 'topbar-right' }, anchorButton, replay));
@@ -79,12 +84,24 @@ export function bedRoundScreen(opts: BedRoundOptions): Screen {
     return task.kind === 'hunt' ? task.target : 'both';
   }
 
-  function showAnchorPop(): void {
+  /**
+   * Hulp bij twijfel: het bed groot, met de mondjes (b met de lippen, d met de tong) en het
+   * handen-bed (zoals het kind naar zijn eigen handen kijkt). Tik ergens om te sluiten.
+   *
+   * Eén letter tegelijk (plan §3.2): in stap 1–2 alleen de letter van de opdracht — het bed met
+   * de andere kant gedimd, één mondje, geen handen-bed. Alles samen pas vanaf stap 3.
+   */
+  function showAnchorPop(focus: BedFocus): void {
     anchorButton.classList.remove('pulse');
-    const pop = el('div', { class: 'anchor-pop' }, bedEl('both').el);
+    const mouthCell = (l: 'b' | 'd') => el('div', { class: `mouth-cell mouth-cell-${l}` }, el('span', { class: 'letter-line' }, letterSvg(l)), mouthSvg(l));
+    const help =
+      focus === 'both'
+        ? el('div', { class: 'mouth-row' }, mouthCell('b'), handsSvg(), mouthCell('d'))
+        : el('div', { class: 'mouth-row single' }, mouthCell(focus));
+    const pop = el('div', { class: 'anchor-pop', role: 'dialog', 'aria-label': 'Het bed' }, el('div', { class: 'anchor-card' }, bedEl(focus).el, help));
     pop.addEventListener('click', () => pop.remove());
     root.append(pop);
-    window.setTimeout(() => pop.remove(), 3500);
+    window.setTimeout(() => pop.remove(), POP_MS);
   }
 
   function clearIdle(): void {
@@ -132,15 +149,23 @@ export function bedRoundScreen(opts: BedRoundOptions): Screen {
 
     // Anker: stap 1–3 vast in beeld (sorteren heeft het bed al als speelveld).
     const anchor = opts.anchor();
-    anchorArea.replaceChildren(anchor === 'fixed' && task.kind !== 'sort' ? bedEl(focusFor(task)).el : '');
-    anchorButton.hidden = anchor === 'fixed';
+    // Het vaste bed is ook aan te tikken: dan komt de grote hulp met mondjes en handen.
+    const fixedBed = anchor === 'fixed' && task.kind !== 'sort' ? bigButton(bedEl(focusFor(task)).el, () => showAnchorPop(focusFor(task)), 'anchor-tap') : null;
+    fixedBed?.setAttribute('aria-label', 'Het bed');
+    anchorArea.replaceChildren(fixedBed ?? '');
+    // Bij sorteren is het bed het speelveld; de 🛏️-knop geeft daar de volledige hulp.
+    anchorButton.hidden = anchor === 'fixed' && task.kind !== 'sort';
     replay.hidden = task.kind === 'sort' || task.kind === 'read';
 
     // Klanksignaal: kernwoord-plaatje bij zoeken (opname of woord klinkt erbij).
     signalArea.replaceChildren();
     if (task.kind === 'hunt') {
       const keyword = lookup(KEYWORDS[task.target])!;
-      const card = bigButton([pictureEl(keyword.picture!, 'signal-picture'), el('span', { class: 'speaker', 'aria-hidden': 'true' }, '🔊')], () => opts.signal(task), 'signal-card');
+      const card = bigButton(
+        [pictureEl(keyword.picture!, 'signal-picture'), el('span', { class: 'speaker', 'aria-hidden': 'true' }, '🔊'), el('span', { class: 'signal-mouth' }, mouthSvg(task.target))],
+        () => opts.signal(task),
+        'signal-card',
+      );
       card.setAttribute('aria-label', 'Luister');
       card.dataset.signal = task.target;
       signalArea.append(card);
