@@ -28,15 +28,32 @@ node e2e/start.cjs           # e2e (met preview:pages in een andere terminal); o
 
 ## Git
 - Werkbranch tot de ouder iets anders zegt; `main` = live voor het kind, alleen met toestemming.
-- Elke push naar `main` publiceert naar GitHub Pages: draai vooraf `npm run check` en de e2e.
+- Tussentijds committen en pushen naar de werkbranch mag altijd (geen review nodig).
+- Naar `main` alleen na de review van de fase; de pre-push-hook (`.githooks/pre-push`) weigert een
+  push naar `main` waarvan de laatste commit geen `Reviewed-by: reviewer-agent` heeft.
 
-## Review (verplicht)
-- De reviewer-agent (`.claude/agents/reviewer.md`) keurt **elk plan** en **elke commit** goed.
-- Commit: eerst `git add`, `npm run check` en de e2e-tests; dan de reviewer met het geplande
-  commitbericht en de e2e-uitkomsten. Bij `AFGEKEURD`: oplossen en opnieuw laten reviewen.
-- Na goedkeuring de trailer `Reviewed-by: reviewer-agent`. De commit-msg-hook
-  (`.githooks/commit-msg`) weigert commits zonder die regel; aanzetten per clone:
-  `git config core.hooksPath .githooks`.
+## Review (verplicht, per fase)
+- De reviewer-agent (`.claude/agents/reviewer.md`, draait op Sonnet) keurt **elk plan** en
+  **elke fase** goed: één review vlak voordat het werk naar `main` gaat, over alles sinds de
+  laatste goedgekeurde commit. Niet per commit.
+- Vóór de review: `npm run check` en de e2e die bij de wijziging horen. Geef de reviewer de
+  uitkomsten en het bericht van de afsluitende commit.
+- `AFGEKEURD`: de blokkerende punten oplossen, daarna een herreview van alleen die punten.
+  Belangrijke en kleine punten die klein en duidelijk zijn, lost de hoofdagent op zonder nieuwe
+  ronde en noemt ze in het commitbericht.
+- De afsluitende commit krijgt de trailer `Reviewed-by: reviewer-agent`.
+- Hooks aanzetten per clone (ook in een nieuwe cloud-sessie): `git config core.hooksPath .githooks`.
+  `commit-msg` bewaakt de boekhouding, `pre-push` de review vóór `main`.
+- De reviewer wijzigt zelf niets.
+
+## Zuinig werken (tokens)
+- Korte sessies: na een afgeronde fase `HANDOFF.md` bijwerken en in een nieuwe sessie verder,
+  in plaats van één steeds langer gesprek.
+- Gericht lezen (`grep`, regelbereik) in plaats van hele bestanden of mappen; van lange
+  uitvoer (tests, build) alleen de staart of de fouten tonen.
+- Schermafdrukken alleen bekijken bij opmaakwijzigingen, hooguit 1–2 per wijziging; verder de
+  e2e-uitkomsten (tekst) gebruiken.
+- Geen subagents voor wat de hoofdagent zelf snel kan; de reviewer is de uitzondering.
 
 ## Conventies
 - Code-identifiers in het Engels; teksten voor het kind, comments en documentatie in het Nederlands.

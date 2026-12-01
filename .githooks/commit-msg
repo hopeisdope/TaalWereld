@@ -14,19 +14,8 @@ case "$first_line" in
   "Merge "*|"Revert "*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
 esac
 
-# Review: elke commit moet door de reviewer-agent zijn goedgekeurd (zie CLAUDE.md, "Review").
-if ! printf '%s\n' "$msg_content" | grep -qE '^Reviewed-by: reviewer-agent[[:space:]]*$'; then
-  cat >&2 <<'EOF2'
-✗ Commit geweigerd: geen goedkeuring van de reviewer-agent.
-
-Laat de staged wijziging eerst reviewen door de subagent "reviewer"
-(.claude/agents/reviewer.md) en voeg na OORDEEL: GOEDGEKEURD deze regel toe
-aan het commitbericht:
-
-  Reviewed-by: reviewer-agent
-EOF2
-  exit 1
-fi
+# Review gebeurt per fase, niet per commit: de pre-push-hook bewaakt dat wat naar main gaat
+# is goedgekeurd (zie CLAUDE.md, "Review").
 
 # (c) explicit opt-out
 if printf '%s' "$msg_content" | grep -qiE '\[skip[ -]worklist\]'; then

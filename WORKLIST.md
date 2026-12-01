@@ -29,6 +29,8 @@ en schrijfletter op school, mascotte en naam, werken op `main` of op een branch.
 
 ## Klaar
 
+- [x] Zuiniger reviewen: reviewer op Sonnet, één review per fase vóór `main` i.p.v. per commit,
+  pre-push-hook bewaakt `main`, afspraken over korte sessies en schermafdrukken (CLAUDE.md)
 - [x] Plan v3 goedgekeurd door de reviewer (2026-11-30)
 - [x] Fase 2c: overtrekken van b en d aan het eind van elke ronde in stap 1–2 (eerste keer voorgedaan;
   stok en bal met startstip, nummer en pijl; verkeerd om of ernaast doet niets; na 3 keer loslaten

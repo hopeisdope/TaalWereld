@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Review per fase (zie CLAUDE.md, "Review"): wat naar `main` gaat (= live op GitHub Pages) moet
+# eindigen op een commit die de reviewer-agent heeft goedgekeurd. Tussentijdse commits en pushes
+# naar andere branches zijn vrij. Bypass alleen in noodgevallen: git push --no-verify
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] || continue
+  [ "$local_sha" = "$zero" ] && continue # branch verwijderen
+  if ! git log -1 --format=%B "$local_sha" | grep -qE '^Reviewed-by: reviewer-agent[[:space:]]*$'; then
+    cat >&2 <<'MSG'
+✗ Push naar main geweigerd: de laatste commit is niet door de reviewer-agent goedgekeurd.
+
+Laat de hele fase reviewen (alles sinds de laatste goedgekeurde commit), verwerk de
+blokkerende punten en zet in het bericht van de afsluitende commit:
+
+  Reviewed-by: reviewer-agent
+MSG
+    exit 1
+  fi
+done
+exit 0
