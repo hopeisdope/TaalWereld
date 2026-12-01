@@ -9,6 +9,8 @@ Laatst bijgewerkt: 2026-11-30 (nachtsessie, de ouder slaapt).
 - Alles staat op branch `claude/keen-keller-pbkabe`; **niets op `main`**, dus nog niet live.
 - Fase 0 klaar (alleen lokaal getest; offline ad hoc door de reviewer, nog geen offline-suite): startscherm, kaart (alleen een slapende bever), ouderpoort, wissen, opslag onder
   `taalwereld:` (e2e bewijst dat RekenWereld-data blijft staan).
+- Fase 1 klaar (alleen logica + unit-tests, nog niets zichtbaar): `src/lang/` (klanken,
+  curriculum, woordenlijst, generator) en `src/state/bd.ts` (stappen, anker, rapport).
 
 ## Zo test je
 ```bash

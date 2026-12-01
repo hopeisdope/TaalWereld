@@ -4,8 +4,8 @@ Lees aan het begin van elke sessie; bijwerken wanneer iets klaar is of erbij kom
 
 ## Nu
 
-- [ ] Fase 1: b/d-kern (`lang/`, `state/`)
-- [ ] Fase 2a: Het bed (stap 1–3), kernwoord-signaal, opnamestudio /b/ /d/ /p/
+- [ ] Fase 2a: Het bed (stap 1–3), kernwoord-signaal, opnamestudio /b/ /d/ /p/, ouder kiest
+  editie + thema (de keuze-UI schuift van fase 1 naar 2a; de logica zit al in fase 1)
 
 ## Volgende
 
@@ -26,5 +26,7 @@ en schrijfletter op school, mascotte en naam, werken op `main` of op een branch.
 ## Klaar
 
 - [x] Plan v3 goedgekeurd door de reviewer (2026-11-30)
+- [x] Fase 1: b/d-kern — klanken, Lijn 3-curriculum (beide edities, veilige standaard, lezen en
+  spellen apart), b/d-woordenlijst, generator met volgorde-regels, adaptiviteit (`ADAPTIVE_RULES`)
 - [x] Fase 0: skelet (Vite/TS/PWA, eigen opslag naast RekenWereld, bever, startscherm,
   ouderpoort, Andika meegeleverd, reviewer, hook)

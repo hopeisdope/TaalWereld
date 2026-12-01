@@ -354,8 +354,8 @@ Elke fase eindigt speelbaar en live; elke commit apart gereviewd (§9).
 | Fase | Inhoud | Klaar als |
 |---|---|---|
 | **0 Skelet** | Infrastructuur uit RekenWereld (§7.1) met eigen opslag (§7.2); startscherm met bever en ▶; CLAUDE.md, WORKLIST, HANDOFF, reviewer, hook. **Eenmalig door de ouder**: *Settings → Pages → Source = GitHub Actions* | `npm run check` groen; Pages-URL laadt; offline start; RekenWereld-voortgang onaangetast (test) |
-| **1 b/d-kern** | `graphemes`, `curriculum` (veilige standaard + gekozen editie), ~25 b/d-woorden, b/d-generator met volgorde-regels, b/d-adaptiviteit. Ouder: editie + thema kiezen | unit-tests op §3.3, §3.5, §7.3 |
-| **2a Het bed** | Bed-anker, 🛏️-knop, stap 1–3 (tikken/slepen), kernwoord-signaal, opnamestudio voor /b/ /d/ /p/, mini-overzicht b/d voor de ouder. Kaart toont alleen het bed | `e2e/nonreading` speelt stap 1–3 zonder tekst; **korte iPad-check** (geluid, opnemen, slepen) |
+| **1 b/d-kern** | `graphemes`, `curriculum` (veilige standaard + gekozen editie), ~25 b/d-woorden, b/d-generator met volgorde-regels, b/d-adaptiviteit (de keuze-UI voor editie + thema schoof naar 2a) | unit-tests op §3.3, §3.5, §7.3 |
+| **2a Het bed** | Bed-anker, 🛏️-knop, stap 1–3 (tikken/slepen), kernwoord-signaal, opnamestudio voor /b/ /d/ /p/, mini-overzicht b/d voor de ouder, **ouder kiest editie + thema** (verplicht vóór live). Kaart toont alleen het bed | `e2e/nonreading` speelt stap 1–3 zonder tekst; **korte iPad-check** (geluid, opnemen, slepen) |
 | **2b** | Stap 4–5, minimale paren, tweede lettervorm, dagelijks rondje, handen-bed, mond | anker bouwt af en komt terug volgens regels (unit + e2e) |
 | **2c** | Overtrekken b, d (p) | iPad-check met de vinger |
 | **3 Klankenmarkt** | klank → letter, letter → plaatje; opnamestudio voor alle klanken; klankgroepen | speelbaar zonder én met opnames; iPad-check opnemen |
