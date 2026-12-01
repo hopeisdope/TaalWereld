@@ -23,7 +23,7 @@ npm ci && npm run dev        # http://localhost:5173/
 npm run preview:pages        # productiebuild op http://localhost:4173/TaalWereld/
 npm test                     # unit-tests
 npm run check                # lint + typecheck + tests + build, zoals CI
-node e2e/start.cjs           # e2e (met preview:pages in een andere terminal)
+node e2e/start.cjs           # e2e (met preview:pages in een andere terminal); ook bed.cjs, studio.cjs, layout.cjs
 ```
 
 ## Git

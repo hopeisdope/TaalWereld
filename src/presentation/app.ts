@@ -1,27 +1,40 @@
+import { known } from '../lang/curriculum';
+import { buildRound, maxPlayableStep, STEP_KIND, type BdTask, type Step } from '../lang/generate';
+import { KEYWORDS } from '../lang/lexicon';
+import { ADAPTIVE_RULES, anchorMode, effectiveStep, localDay, recordFirstAttempt } from '../state/bd';
+import { INITIAL_PROGRESS, parseProgress, parseSettings, rememberAnswer, starsFor, type Progress, type Settings } from '../state/settings';
+import { deleteRecording, listRecordings } from '../storage/recordings';
 import { type Storage } from '../storage/storage';
+import { playKlankOrKeyword } from './klank';
 import { goToPortal } from './portal';
+import { bedRoundScreen } from './screens/bed';
 import { mapScreen } from './screens/map';
 import { parentScreen } from './screens/parent';
 import { openParentGate } from './screens/parentGate';
+import { resultScreen } from './screens/result';
 import { startScreen } from './screens/start';
 import type { Screen } from './screens/types';
 import { setSoundEnabled, type SoundName } from './sound';
-import { setSpeechEnabled } from './speech';
+import { setSpeechEnabled, speak } from './speech';
 
-interface Settings {
-  sound: boolean;
+/** Soort voorbeeld per stap (stap 1 en 2 zijn allebei zoeken, maar met een andere letter). */
+function demoKey(step: Step): string {
+  return step === 1 ? 'hunt-d' : step === 2 ? 'hunt-b' : STEP_KIND[step];
 }
 
-function parseSettings(raw: unknown): Settings {
-  const d = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-  return { sound: d.sound !== false };
-}
-
-/** Schermnavigatie: start → kaart; ouders via de start. */
-export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = Math.random, _sound?: (kind: SoundName) => void): void {
+/** Schermnavigatie: start → kaart → ronde in het bed → eindscherm → kaart; ouders via de start. */
+export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = Math.random, sound?: (kind: SoundName) => void, now: () => Date = () => new Date()): void {
   const saved = storage.load();
-  let settings = parseSettings(saved?.settings);
+  let settings: Settings = parseSettings(saved?.settings);
+  let progress: Progress = parseProgress(saved?.progress);
+  let recordings: string[] = [];
   let current: Screen | null = null;
+  void listRecordings().then((ids) => (recordings = ids));
+
+  const today = () => localDay(now());
+  const knownNow = () => known(settings.curriculum);
+  const maxStep = () => maxPlayableStep(knownNow(), settings.approvedPictures);
+  const playedStep = () => effectiveStep(progress.bd, maxStep(), today());
 
   const applySound = () => {
     setSpeechEnabled(settings.sound);
@@ -37,7 +50,7 @@ export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = 
   }
 
   function save(): void {
-    storage.save({ progress: {}, settings: { ...settings }, updatedAt: new Date().toISOString() });
+    storage.save({ progress: { ...progress }, settings: { ...settings }, updatedAt: now().toISOString() });
   }
 
   const toggleSound = () => {
@@ -53,20 +66,119 @@ export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = 
     goToPortal();
   };
 
+  /** Klanksignaal: opname van de klank, anders het kernwoord (nooit de letternaam). */
+  const signal = (task: BdTask) => {
+    if (task.kind === 'hunt') void playKlankOrKeyword(task.target, KEYWORDS[task.target]);
+    else if (task.kind === 'hear') speak(task.word);
+  };
+
+
   const goStart = () => show(startScreen(settings.sound, goMap, toggleSound, () => openParentGate(ui, rng, goParents), leaveToPortal));
-  const goMap = () => show(mapScreen(goStart, leaveToPortal));
-  const goParents = () =>
+  const goMap = () => show(mapScreen(progress.bricks, playedStep() > 0, goBed, goStart, leaveToPortal));
+
+  const goBed = () => {
+    const step = playedStep();
+    if (step === 0) return goMap(); // met de ingestelde letters valt er (nog) niets te spelen
+    const key = demoKey(step);
+    const demo = !settings.seenDemos.includes(key);
+    const tasks = buildRound(step, ADAPTIVE_RULES.roundSize + (demo ? 2 : 0), {
+      known: knownNow(),
+      rng,
+      previousKeys: progress.lastKeys,
+      previousSides: progress.lastSides,
+      previousWords: progress.lastWords,
+      approvedPictures: settings.approvedPictures,
+    });
+    let stars: 1 | 2 | 3 = 1;
     show(
-      parentScreen(storage.status(), {
-        reset: () => {
-          storage.clear();
-          settings = { sound: settings.sound };
+      bedRoundScreen({
+        step,
+        tasks,
+        demo,
+        anchor: () => anchorMode(progress.bd, step),
+        signal,
+        afterSolved: (task) => {
+          progress = rememberAnswer(progress, task);
+          // Lezen: het woord pas ná het antwoord laten horen, als bevestiging.
+          if (task.kind === 'read') speak(task.word);
           save();
-          goStart();
         },
-        close: goStart,
+        onDemoSeen: () => {
+          if (!settings.seenDemos.includes(key)) settings = { ...settings, seenDemos: [...settings.seenDemos, key] };
+          save();
+        },
+        onTaskDone: (_task, ok) => {
+          progress = { ...progress, bd: recordFirstAttempt(progress.bd, ok, step, today()) };
+          save();
+        },
+        onRoundDone: (mistakes) => {
+          stars = starsFor(mistakes);
+          progress = { ...progress, bricks: progress.bricks + 1 };
+          save();
+        },
+        onFinish: () => show(resultScreen(stars, progress.bricks, goMap)),
+        onQuit: () => {
+          save();
+          goMap();
+        },
+        sound: (name) => sound?.(name),
       }),
     );
+  };
+
+  const refreshRecordings = async () => {
+    recordings = await listRecordings();
+    goParents();
+  };
+
+  function goParents(): void {
+    const step = playedStep();
+    show(
+      parentScreen(
+        {
+          status: storage.status(),
+          curriculum: settings.curriculum,
+          curriculumChosen: settings.curriculumChosen,
+          bd: progress.bd,
+          playedStep: step,
+          maxStep: maxStep(),
+          anchor: anchorMode(progress.bd, step || 1),
+          approvedPictures: settings.approvedPictures,
+          recordings,
+        },
+        {
+          setCurriculum: (curriculum) => {
+            settings = { ...settings, curriculum, curriculumChosen: true };
+            save();
+            goParents();
+          },
+          lockStep: (locked) => {
+            const bd = { ...progress.bd };
+            delete bd.locked;
+            progress = { ...progress, bd: locked ? { ...bd, locked } : bd };
+            save();
+            goParents();
+          },
+          approvePicture: (word, on) => {
+            const others = settings.approvedPictures.filter((w) => w !== word);
+            settings = { ...settings, approvedPictures: on ? [...others, word] : others };
+            save();
+          },
+          recordingsChanged: () => void refreshRecordings(),
+          deleteRecording: (id) => void deleteRecording(id).then(refreshRecordings),
+          reset: () => {
+            // Voortgang weg; instellingen (editie, thema, geluid, plaatjes) en opnames blijven.
+            progress = INITIAL_PROGRESS;
+            settings = { ...settings, seenDemos: [] }; // opnieuw beginnen = weer met voorbeelden
+            storage.clear();
+            save();
+            goStart();
+          },
+          close: goStart,
+        },
+      ),
+    );
+  }
 
   goStart();
 }

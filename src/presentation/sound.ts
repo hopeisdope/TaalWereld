@@ -12,6 +12,15 @@ export function setSoundEnabled(on: boolean): void {
   enabled = on;
 }
 
+export function soundEnabled(): boolean {
+  return enabled;
+}
+
+/** De gedeelde AudioContext (na de eerste aanraking), ook voor klank-opnames. */
+export function audioContext(): AudioContext | null {
+  return ctx && ctx.state === 'running' ? ctx : null;
+}
+
 /** Aanroepen bij de eerste aanraking (iOS-regel). */
 export function unlockAudio(): void {
   try {

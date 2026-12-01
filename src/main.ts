@@ -1,5 +1,6 @@
 import './fonts.css';
 import './style.css';
+import './game.css';
 import { startApp } from './presentation/app';
 import { playSound, unlockAudio } from './presentation/sound';
 import { setupPwa } from './pwa';

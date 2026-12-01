@@ -4,12 +4,16 @@ Lees aan het begin van elke sessie; bijwerken wanneer iets klaar is of erbij kom
 
 ## Nu
 
-- [ ] Fase 2a: Het bed (stap 1–3), kernwoord-signaal, opnamestudio /b/ /d/ /p/, ouder kiest
-  editie + thema (de keuze-UI schuift van fase 1 naar 2a; de logica zit al in fase 1)
+- [ ] Eerste test met het kind (zie HANDOFF.md: wat observeren)
+- [ ] Ouder-check: plaatjes nakijken in het oudergedeelte (vooral `dam`, emoji's op de iPad) en
+  `bas` als afleider bij `das` (kent het kind dat woord? hoeft alleen afgewezen te worden)
+- [ ] Korte iPad-check na 2a: geluid (opname via Web Audio vs. iPad-stem, stil-schakelaar),
+  opnemen in de beginscherm-app, slepen naar het bed, tegels ≥ 88 px op iPad mini
 
 ## Volgende
 
-- [ ] Fase 2b: stap 4–5, minimale paren, tweede lettervorm, dagelijks rondje, handen-bed, mond
+- [ ] Fase 2b (rest): tweede lettervorm, dagelijks rondje, handen-bed, mond (stap 4–5 zelf zit al in 2a);
+  e2e dat het bed na 2 fouten op rij weer vast in beeld komt (nu alleen unit-getest)
 - [ ] Fase 2c: overtrekken b, d (p)
 - [ ] Fase 3–7 zie `IMPLEMENTATION_PLAN.md` §8
 - [ ] Offline-e2e (koude start zonder netwerk, update) als suite in `e2e/`; Pages-URL op iPad
@@ -26,6 +30,9 @@ en schrijfletter op school, mascotte en naam, werken op `main` of op een branch.
 ## Klaar
 
 - [x] Plan v3 goedgekeurd door de reviewer (2026-11-30)
+- [x] Fase 2a: het bed speelbaar — stap 1–3 (en al stap 4–5), bed-anker, voordoen → zelf
+  proberen, kernwoord-signaal, opnamestudio /d/ /b/ /p/, ouder kiest editie + thema, b/d-overzicht,
+  plaatjes nakijken, bouwstenen; e2e `bed.cjs`, `studio.cjs` en `layout.cjs`
 - [x] Fase 1: b/d-kern — klanken, Lijn 3-curriculum (beide edities, veilige standaard, lezen en
   spellen apart), b/d-woordenlijst, generator met volgorde-regels, adaptiviteit (`ADAPTIVE_RULES`)
 - [x] Fase 0: skelet (Vite/TS/PWA, eigen opslag naast RekenWereld, bever, startscherm,

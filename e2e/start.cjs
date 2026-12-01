@@ -42,7 +42,7 @@ const RW = JSON.stringify({ schemaVersion: 2, progress: { voetstappen: { stars: 
     r.step(4, 'Ouderpoort (2 s vasthouden + keersom) → oudergedeelte');
 
     await page.getByText('Voortgang wissen…').click();
-    await page.getByText('Ja, alles wissen').click();
+    await page.getByText('Ja, voortgang wissen').click();
     await page.waitForSelector('.play-button');
     const after = await page.evaluate(() => ({
       rw: localStorage.getItem('rekenwereld:v1'),

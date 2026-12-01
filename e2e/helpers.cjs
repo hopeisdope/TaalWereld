@@ -25,8 +25,8 @@ function reporter() {
 const tap = (page, selector) => page.locator(selector).first().tap({ force: true });
 
 /** Open de app op iPad-formaat met touch; verzamelt fouten en verzoeken naar andere domeinen. */
-async function launch(viewport = { width: 744, height: 1133 }, extra = {}) {
-  const browser = await chromium.launch();
+async function launch(viewport = { width: 744, height: 1133 }, extra = {}, launchOptions = {}) {
+  const browser = await chromium.launch(launchOptions);
   const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 1, ...extra });
   const page = await ctx.newPage();
   const errors = [];
@@ -53,4 +53,31 @@ async function openParents(page) {
   await page.waitForSelector('.parent-card');
 }
 
-module.exports = { APP_URL, SP, sleep, reporter, tap, launch, openParents };
+/**
+ * Nagebootste lokale Nederlandse stem (de testbrowser heeft er geen). Alles wat de app
+ * uitspreekt komt in `window.__spoken`; zo is "wat wordt wanneer gezegd" echt te testen.
+ */
+async function fakeDutchVoice(ctx) {
+  await ctx.addInitScript(() => {
+    window.__spoken = [];
+    const voice = { name: 'Test (nl)', lang: 'nl-NL', voiceURI: 'test-nl', localService: true, default: true };
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        getVoices: () => [voice],
+        speak: (u) => window.__spoken.push(u.text),
+        cancel: () => {},
+        addEventListener: () => {},
+        speaking: false,
+        pending: false,
+      },
+    });
+  });
+}
+
+module.exports = { APP_URL, SP, sleep, reporter, tap, launch, openParents, fakeDutchVoice };

@@ -1,21 +1,36 @@
 # Handoff
 
-Laatst bijgewerkt: 2026-11-30 (nachtsessie, de ouder slaapt).
+Laatst bijgewerkt: 2026-12-01 (nachtsessie, de ouder slaapt).
 
 ## Stand
 - Plan v3 goedgekeurd (`IMPLEMENTATION_PLAN.md`). Open vragen voor de ouder in §13 zijn nog niet
   beantwoord; gebouwd met de standaarden uit het plan: veilige letterset (doorsnede beide edities
   t/m thema 3), bever als mascotte (naamloos), kernwoorden zonder opnames.
 - Alles staat op branch `claude/keen-keller-pbkabe`; **niets op `main`**, dus nog niet live.
-- Fase 0 klaar (alleen lokaal getest; offline ad hoc door de reviewer, nog geen offline-suite): startscherm, kaart (alleen een slapende bever), ouderpoort, wissen, opslag onder
+- Fase 0 klaar (alleen lokaal getest; offline ad hoc door de reviewer, nog geen offline-suite): startscherm, kaart, ouderpoort, wissen, opslag onder
   `taalwereld:` (e2e bewijst dat RekenWereld-data blijft staan).
 - Fase 1 klaar (alleen logica + unit-tests, nog niets zichtbaar): `src/lang/` (klanken,
   curriculum, woordenlijst, generator) en `src/state/bd.ts` (stappen, anker, rapport).
+
+- Fase 2a klaar: het bed is speelbaar. Stap 1 (alleen d) → stap 2 (alleen b, op zijn vroegst de
+  volgende dag) → stap 3 (sorteren naar het bed) → stap 4 (woord horen, b/d kiezen) → stap 5
+  (plaatje, doos of boos). Oudergedeelte: editie/thema, b/d-overzicht, stap vastzetten, klanken
+  inspreken (d, b, p), plaatjes nakijken.
+
+## Wat observeren bij de eerste keer spelen
+- Snapt het kind zonder uitleg wat het moet doen na het voordoen (👀) en zelf proberen (🙋)?
+- Herkent het de doos en de bal; zegt het "doos" en niet "pakje"/"kist"?
+- Kijkt het naar het bed als het twijfelt? Wordt het bed een kruk (altijd eerst kijken)?
+- Slepen of tikken naar het bed: wat doet het kind uit zichzelf?
+- Is een ronde van 6 opdrachten te lang of te kort?
 
 ## Zo test je
 ```bash
 npm ci
 npm run preview:pages &       # http://localhost:4173/TaalWereld/
 node e2e/start.cjs
+node e2e/bed.cjs       # hele b/d-leerlijn, zonder tekst te lezen (± 4 min)
+node e2e/studio.cjs    # opnamestudio met nep-microfoon
+node e2e/layout.cjs    # alles in beeld op iPad-formaten (staand/liggend)
 ```
 `node` moet Playwright kunnen vinden (`NODE_PATH=$(npm root -g)` in de cloudcontainer).
