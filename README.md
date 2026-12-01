@@ -19,6 +19,7 @@ node e2e/start.cjs       # browsertests (Playwright met Chromium), preview moet 
 node e2e/bed.cjs         # het bed: stap 1–5 zonder tekst te lezen
 node e2e/studio.cjs      # opnamestudio (nep-microfoon)
 node e2e/layout.cjs      # alles in beeld op iPad-formaten
+node e2e/trace.cjs       # overtrekken van b en d
 ```
 
 ## Publiceren

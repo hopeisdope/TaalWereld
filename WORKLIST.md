@@ -14,7 +14,7 @@ Lees aan het begin van elke sessie; bijwerken wanneer iets klaar is of erbij kom
 
 ## Volgende
 
-- [ ] Fase 2c: overtrekken b, d (p)
+- [ ] Overtrekken van de p (pas als de p als derde tegel meedoet)
 - [ ] Fase 3–7 zie `IMPLEMENTATION_PLAN.md` §8
 - [ ] Offline-e2e (koude start zonder netwerk, update) als suite in `e2e/`; Pages-URL op iPad
   controleren zodra `main` live mag (fase 0 is alleen lokaal en ad hoc offline gecontroleerd)
@@ -30,6 +30,9 @@ en schrijfletter op school, mascotte en naam, werken op `main` of op een branch.
 ## Klaar
 
 - [x] Plan v3 goedgekeurd door de reviewer (2026-11-30)
+- [x] Fase 2c: overtrekken van b en d aan het eind van elke ronde in stap 1–2 (eerste keer voorgedaan;
+  stok en bal met startstip, nummer en pijl; verkeerd om of ernaast doet niets; na 3 keer loslaten
+  tekent de bever de lijn); telt niet mee voor de stap; e2e `trace.cjs`
 - [x] Fase 2b: hulp bij het bed (tik op het bed of 🛏️: groot bed met mondjes en het handen-bed),
   mondje bij het klanksignaal, dagelijks rondje (eerste ▶ van de dag → meteen het bed; ouder kan
   het uitzetten), tweede lettervorm (stok en bal) bij elke derde leesopdracht in stap 5

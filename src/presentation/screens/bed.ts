@@ -7,7 +7,7 @@
  * - Gewone opdracht: geen hand (die zou het antwoord verklappen). In stap 4–5 pulseert na
  *   8 s de 🛏️-knop. Alleen de eerste poging telt.
  */
-import type { BdTask, Step } from '../../lang/generate';
+import { counts, type BdTask, type Step } from '../../lang/generate';
 import { KEYWORDS, lookup } from '../../lang/lexicon';
 import type { AnchorMode } from '../../state/bd';
 import { bedEl, type BedFocus } from '../bed';
@@ -20,11 +20,13 @@ import { hearInteraction, huntInteraction, readInteraction, sortInteraction, typ
 import { mascot, setPose } from '../mascot';
 import { houseSvg } from '../portal';
 import { pictureEl } from '../pictures';
+import { traceInteraction, type TraceHelp } from '../trace';
 import type { SoundName } from '../sound';
 import { BACK_LABEL } from '../texts';
 import type { Screen } from './types';
 
-export type RoundMode = 'watch' | 'try' | 'task';
+/** `trace` = overtrekken aan het eind van stap 1–2: telt niet mee, hulphand mag. */
+export type RoundMode = 'watch' | 'try' | 'task' | 'trace';
 
 export interface BedRoundOptions {
   step: Step;
@@ -38,6 +40,9 @@ export interface BedRoundOptions {
   /** Na een goed antwoord (bv. het woord uitspreken bij lezen). */
   afterSolved(task: BdTask): void;
   onDemoSeen(): void;
+  /** Overtrekken eerst voordoen (eerste keer)? */
+  traceDemo: boolean;
+  onTraceDemoSeen(): void;
   onTaskDone(task: BdTask, firstAttemptCorrect: boolean): void;
   /** Ronde klaar: eerst bewaren, dan vieren. */
   onRoundDone(mistakes: number): void;
@@ -54,7 +59,9 @@ const POP_MS = 6000;
 
 export function bedRoundScreen(opts: BedRoundOptions): Screen {
   const { tasks, step } = opts;
-  const counted = tasks.length - (opts.demo ? 2 : 0);
+  /** Alleen gewone opdrachten krijgen een stip (geen voorbeeld, geen overtrekken). */
+  const countedIdx = tasks.map((_t, i) => i).filter((i) => modeOf(i) === 'task');
+  const counted = countedIdx.length;
   let index = 0;
   let mistakes = 0;
   let destroyed = false;
@@ -81,7 +88,7 @@ export function bedRoundScreen(opts: BedRoundOptions): Screen {
   root.append(topbar, anchorArea, signalArea, taskArea, el('div', { class: 'beaver-corner' }, beaver), hand.el);
 
   function focusFor(task: BdTask): BedFocus {
-    return task.kind === 'hunt' ? task.target : 'both';
+    return task.kind === 'hunt' ? task.target : task.kind === 'trace' ? task.letter : 'both';
   }
 
   /**
@@ -112,7 +119,8 @@ export function bedRoundScreen(opts: BedRoundOptions): Screen {
 
   function armIdle(mode: RoundMode): void {
     clearIdle();
-    if (mode === 'try') idleTimer = window.setTimeout(() => hand.pointAt(current?.hintTargets()[0] ?? null), IDLE_HAND_MS);
+    // Zelf proberen en overtrekken: hand na 5 s (bij overtrekken wijst hij alleen de startstip aan).
+    if (mode === 'try' || mode === 'trace') idleTimer = window.setTimeout(() => hand.pointAt(current?.hintTargets()[0] ?? null), IDLE_HAND_MS);
     else if (mode === 'task' && opts.anchor() === 'button' && step >= 4) idleTimer = window.setTimeout(() => anchorButton.classList.add('pulse'), IDLE_ANCHOR_MS);
   }
 
@@ -122,12 +130,15 @@ export function bedRoundScreen(opts: BedRoundOptions): Screen {
   });
 
   function modeOf(i: number): RoundMode {
+    if (!counts(tasks[i])) return 'trace';
     if (!opts.demo) return 'task';
     return i === 0 ? 'watch' : i === 1 ? 'try' : 'task';
   }
 
+  /** Stip van deze opdracht; bij overtrekken: alle stippen klaar. */
   function dotIndex(i: number): number {
-    return i - (opts.demo ? 2 : 0);
+    const k = countedIdx.indexOf(i);
+    return k >= 0 ? k : countedIdx.filter((j) => j < i).length;
   }
 
   function showTask(i: number): void {
@@ -141,7 +152,7 @@ export function bedRoundScreen(opts: BedRoundOptions): Screen {
     setPose(beaver, mode === 'watch' ? 'point' : 'idle');
     root.dataset.mode = mode;
     root.dataset.kind = task.kind;
-    badge.textContent = mode === 'watch' ? '👀' : mode === 'try' ? '🙋' : '';
+    badge.textContent = mode === 'watch' ? '👀' : mode === 'try' ? '🙋' : mode === 'trace' ? '✍️' : '';
     [...dots.children].forEach((d, k) => {
       d.classList.toggle('now', k === dotIndex(i));
       d.classList.toggle('done', k < dotIndex(i));
@@ -155,7 +166,7 @@ export function bedRoundScreen(opts: BedRoundOptions): Screen {
     anchorArea.replaceChildren(fixedBed ?? '');
     // Bij sorteren is het bed het speelveld; de 🛏️-knop geeft daar de volledige hulp.
     anchorButton.hidden = anchor === 'fixed' && task.kind !== 'sort';
-    replay.hidden = task.kind === 'sort' || task.kind === 'read';
+    replay.hidden = task.kind === 'sort' || task.kind === 'read' || task.kind === 'trace';
 
     // Klanksignaal: kernwoord-plaatje bij zoeken (opname of woord klinkt erbij).
     signalArea.replaceChildren();
@@ -203,12 +214,34 @@ export function bedRoundScreen(opts: BedRoundOptions): Screen {
       },
     };
 
-    current = makeInteraction(task, cb);
+    const traceHelp: TraceHelp = {
+      pointAtStart: (target) => hand.pointAt(target),
+      beaverShows: () => {
+        hand.hide();
+        setPose(beaver, 'point');
+      },
+    };
+    current = makeInteraction(task, cb, traceHelp);
     taskArea.replaceChildren(current.el);
     taskArea.classList.toggle('watching', mode === 'watch');
-    if (task.kind !== 'sort' && task.kind !== 'read') opts.signal(task);
+    if (task.kind === 'hunt' || task.kind === 'hear') opts.signal(task);
     if (mode === 'watch') void runDemo();
+    else if (task.kind === 'trace' && opts.traceDemo && 'demo' in current) void traceDemo(current as ReturnType<typeof traceInteraction>);
     else armIdle(mode);
+  }
+
+  /** Overtrekken de eerste keer: de bever doet het eerst voor, daarna het kind. */
+  async function traceDemo(trace: ReturnType<typeof traceInteraction>): Promise<void> {
+    setPose(beaver, 'point');
+    badge.textContent = '👀';
+    taskArea.classList.add('watching');
+    await trace.demo();
+    if (destroyed) return;
+    opts.onTraceDemoSeen();
+    taskArea.classList.remove('watching');
+    badge.textContent = '✍️';
+    setPose(beaver, 'idle');
+    armIdle('trace');
   }
 
   async function runDemo(): Promise<void> {
@@ -244,7 +277,7 @@ export function bedRoundScreen(opts: BedRoundOptions): Screen {
   };
 }
 
-function makeInteraction(task: BdTask, cb: InteractionCallbacks): BdInteraction {
+function makeInteraction(task: BdTask, cb: InteractionCallbacks, help?: TraceHelp): BdInteraction {
   switch (task.kind) {
     case 'hunt':
       return huntInteraction(task, cb);
@@ -254,5 +287,7 @@ function makeInteraction(task: BdTask, cb: InteractionCallbacks): BdInteraction 
       return hearInteraction(task, cb);
     case 'read':
       return readInteraction(task, cb);
+    case 'trace':
+      return traceInteraction(task.letter, cb, help);
   }
 }

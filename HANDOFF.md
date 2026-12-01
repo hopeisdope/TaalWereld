@@ -22,9 +22,13 @@ Laatst bijgewerkt: 2026-12-01 (nachtsessie, de ouder slaapt).
   derde opdracht in een tweede lettervorm (stok en bal).
   In stap 1–2 toont de hulp alleen de letter van de opdracht (één letter tegelijk); het volledige
   venster met beide mondjes en het handen-bed komt vanaf stap 3.
-- Afwijking van het plan: het handen-bed is een stilstaand plaatje, geen animatie (eerst kijken of
-  het kind het zo snapt).
-- Nog niet: fase 2c (overtrekken) en verder.
+- Afwijkingen van het plan: het handen-bed is een stilstaand plaatje, geen animatie (eerst kijken of
+  het kind het zo snapt). Overtrekken van de b: na de stok loslaten en opnieuw beginnen bij de stip
+  op de stok (plan: doorschrijven "terug omhoog"). Na 3 mislukte pogingen tekent de bever de lijn
+  en telt die als gedaan (plan: "mag het opnieuw"), zodat het kind nooit vastloopt.
+- Fase 2c klaar: in stap 1–2 sluit elke ronde af met overtrekken van de letter (✍️), zonder
+  afkeuren; telt niet mee voor de stap.
+- Nog niet: fase 3 (Klankenmarkt) en verder.
 
 ## Wat observeren bij de eerste keer spelen
 - Snapt het kind zonder uitleg wat het moet doen na het voordoen (👀) en zelf proberen (🙋)?
@@ -33,6 +37,7 @@ Laatst bijgewerkt: 2026-12-01 (nachtsessie, de ouder slaapt).
 - Slepen of tikken naar het bed: wat doet het kind uit zichzelf?
 - Is een ronde van 6 opdrachten te lang of te kort? Vindt het kind het dagelijkse rondje fijn of irritant?
 - Begrijpt het kind het handen-bed (duimen omhoog, handpalmen naar zich toe)?
+- Overtrekken: lukt de startstip-regel (beginnen bij de groene stip)? Te streng of te los?
 
 ## Zo test je
 ```bash
@@ -42,5 +47,6 @@ node e2e/start.cjs
 node e2e/bed.cjs       # hele b/d-leerlijn, zonder tekst te lezen (± 4 min)
 node e2e/studio.cjs    # opnamestudio met nep-microfoon
 node e2e/layout.cjs    # alles in beeld op iPad-formaten (staand/liggend)
+node e2e/trace.cjs     # overtrekken met de vinger
 ```
 `node` moet Playwright kunnen vinden (`NODE_PATH=$(npm root -g)` in de cloudcontainer).

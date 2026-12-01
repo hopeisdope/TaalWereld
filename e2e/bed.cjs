@@ -57,6 +57,8 @@ async function solve(page, { dragFirst = false } = {}) {
     // via het plaatje (data-picture = het woord), zoals het kind het hoort.
     const word = await page.evaluate(() => document.querySelector('.hear-task .picture').dataset.picture);
     await tap(page, `.choice-tile[data-letter="${word[0]}"]`);
+  } else if (k === 'trace') {
+    await h.traceLetter(page);
   } else if (k === 'read') {
     const word = await page.evaluate(() => document.querySelector('.read-task .picture').dataset.picture);
     await tap(page, `.word-choice[data-choice="${word}"]`);

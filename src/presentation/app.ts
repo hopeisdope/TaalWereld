@@ -1,5 +1,5 @@
 import { known } from '../lang/curriculum';
-import { buildRound, maxPlayableStep, STEP_KIND, type BdTask, type Step } from '../lang/generate';
+import { buildRound, counts, maxPlayableStep, STEP_KIND, type BdTask, type Step } from '../lang/generate';
 import { KEYWORDS } from '../lang/lexicon';
 import { ADAPTIVE_RULES, anchorMode, effectiveStep, localDay, recordFirstAttempt } from '../state/bd';
 import { dailyDue, INITIAL_PROGRESS, parseProgress, parseSettings, rememberAnswer, starsFor, type Progress, type Settings } from '../state/settings';
@@ -91,6 +91,7 @@ export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = 
       previousWords: progress.lastWords,
       approvedPictures: settings.approvedPictures,
       leadIn: demo ? 2 : 0,
+      withTrace: true,
     });
     let stars: 1 | 2 | 3 = 1;
     show(
@@ -101,9 +102,14 @@ export function startApp(ui: HTMLElement, storage: Storage, rng: () => number = 
         anchor: () => anchorMode(progress.bd, step),
         signal,
         afterSolved: (task) => {
-          progress = rememberAnswer(progress, task);
+          if (counts(task)) progress = rememberAnswer(progress, task);
           // Lezen: het woord pas ná het antwoord laten horen, als bevestiging.
           if (task.kind === 'read') speak(task.word);
+          save();
+        },
+        traceDemo: !settings.seenDemos.includes('trace'),
+        onTraceDemoSeen: () => {
+          if (!settings.seenDemos.includes('trace')) settings = { ...settings, seenDemos: [...settings.seenDemos, 'trace'] };
           save();
         },
         onDemoSeen: () => {

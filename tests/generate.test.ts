@@ -5,6 +5,7 @@ import {
   answerSide,
   binarySequence,
   buildRound,
+  counts,
   hearPool,
   maxPlayableStep,
   orderOk,
@@ -208,5 +209,22 @@ describe('tweede lettervorm (stap 5)', () => {
   it('met voordoen en zelf proberen vooraf: geteld vanaf de eerste opdracht die meetelt', () => {
     const forms = buildRound(5, 8, { known: SAFE, rng: rngFrom(13), leadIn: 2 }).map((t) => (t.kind === 'read' ? t.form : 0));
     expect(forms).toEqual([1, 1, 1, 1, 2, 1, 1, 2]);
+  });
+});
+
+describe('overtrekken (stap 1–2)', () => {
+  it('een ronde in stap 1–2 sluit af met overtrekken van dezelfde letter; telt niet mee', () => {
+    for (const [step, letter] of [[1, 'd'], [2, 'b']] as const) {
+      const round = buildRound(step, 6, { known: SAFE, rng: rngFrom(3), withTrace: true });
+      expect(round).toHaveLength(7);
+      expect(round[6]).toEqual({ kind: 'trace', letter });
+      expect(counts(round[6])).toBe(false);
+      expect(round.slice(0, 6).every(counts)).toBe(true);
+    }
+  });
+
+  it('zonder withTrace of in stap 3–5 geen overtrekken', () => {
+    expect(buildRound(1, 6, { known: SAFE, rng: rngFrom(3) }).some((t) => t.kind === 'trace')).toBe(false);
+    expect(buildRound(3, 6, { known: SAFE, rng: rngFrom(3), withTrace: true }).some((t) => t.kind === 'trace')).toBe(false);
   });
 });

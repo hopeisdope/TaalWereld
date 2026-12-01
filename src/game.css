@@ -277,3 +277,19 @@
   .bed-round .anchor-tap .bed { width: auto; height: min(26vh, 200px); }
   .bed-round .task-picture.emoji { font-size: 92px; }
 }
+
+/* ---------- Fase 2c: overtrekken ---------- */
+
+.trace-task { position: relative; display: flex; justify-content: center; width: 100%; }
+.trace-svg { width: min(80vw, 420px); height: min(48vh, 520px); background: #fff; border-radius: 28px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12); touch-action: none; }
+.trace-guide { fill: none; stroke: #e3e7ee; stroke-width: 210; stroke-linecap: round; stroke-linejoin: round; }
+.trace-ink { fill: none; stroke: var(--good); stroke-width: 150; stroke-linecap: round; stroke-linejoin: round; }
+.trace-number { font: 700 200px var(--letter-font); fill: #6b7a8c; }
+.trace-arrow { fill: none; stroke: #6b7a8c; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; }
+.trace-start { fill: #43a047; stroke: #fff; stroke-width: 26; animation: pulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.trace-start-target { position: absolute; pointer-events: none; }
+.trace-d .trace-ink { stroke: #e65100; }
+.trace-b .trace-ink { stroke: #1565c0; }
+@media (orientation: landscape) and (max-height: 860px) {
+  .bed-round .trace-svg { height: min(50vh, 420px); width: auto; aspect-ratio: 1515 / 1880; }
+}

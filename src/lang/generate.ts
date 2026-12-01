@@ -23,8 +23,12 @@ export type BdTask =
   | { kind: 'sort'; tiles: readonly BD[] }
   /** Hoor `word` en kies de eerste letter. `choices` = links, rechts. */
   | { kind: 'hear'; word: string; answer: BD; choices: readonly [BD, BD] }
-  /** Zie het plaatje van `word` en kies het woord. `choices` = links, rechts. */
-  /** `form`: 1 = de gewone leesletter, 2 = de tweede lettervorm (plan §3.3, Malmberg-tip). */
+  /** Overtrek de letter met de vinger (plan §3.4). Telt nooit mee voor de stap. */
+  | { kind: 'trace'; letter: BD }
+  /**
+   * Zie het plaatje van `word` en kies het woord. `choices` = links, rechts.
+   * `form`: 1 = de gewone leesletter, 2 = de tweede lettervorm (plan §3.3, Malmberg-tip).
+   */
   | { kind: 'read'; word: string; answer: string; choices: readonly [string, string]; form: LetterForm };
 
 export type LetterForm = 1 | 2;
@@ -169,7 +173,14 @@ export function answerKey(task: BdTask): string {
       return task.answer;
     case 'read':
       return task.answer.startsWith('b') ? 'b' : 'd';
+    case 'trace':
+      return `trace-${task.letter}`;
   }
+}
+
+/** Telt deze opdracht mee voor de stap? Overtrekken nooit (het keurt ook nooit af). */
+export function counts(task: BdTask): boolean {
+  return task.kind !== 'trace';
 }
 
 /** Plek van het goede antwoord bij twee keuzes. */
@@ -191,13 +202,18 @@ export interface RoundInput {
   approvedPictures?: readonly string[];
   /** Zoveel opdrachten vooraf tellen niet mee (voordoen + zelf proberen). */
   leadIn?: number;
+  /** Stap 1–2: sluit af met één keer overtrekken van de letter. */
+  withTrace?: boolean;
 }
 
 /** Een ronde van `count` opdrachten voor `step`. Het eerste kan als voorbeeld dienen. */
 export function buildRound(step: Step, count: number, input: RoundInput): BdTask[] {
   switch (STEP_KIND[step]) {
-    case 'hunt':
-      return huntRound(step === 1 ? 'd' : 'b', count, input);
+    case 'hunt': {
+      const target: BD = step === 1 ? 'd' : 'b';
+      const round = huntRound(target, count, input);
+      return input.withTrace ? [...round, { kind: 'trace', letter: target }] : round;
+    }
     case 'sort':
       return sortRound(count, input);
     case 'hear':

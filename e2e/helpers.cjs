@@ -88,4 +88,48 @@ async function toMap(page) {
   await page.waitForSelector('.map-spot');
 }
 
-module.exports = { APP_URL, SP, sleep, reporter, tap, launch, openParents, fakeDutchVoice, toMap };
+/** Schermpunten van overtreklijn `i` (uit de grijze hulplijn, via de SVG-transform). */
+const strokePoints = (page, i) =>
+  page.evaluate((idx) => {
+    const svg = document.querySelector('.trace-svg');
+    const m = svg.getScreenCTM();
+    const d = svg.querySelectorAll('.trace-guide')[idx].getAttribute('d');
+    return [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => {
+      const p = new DOMPoint(Number(x), Number(y)).matrixTransform(m);
+      return [p.x, p.y];
+    });
+  }, i);
+
+/** Eén vingerbeweging langs de punten. */
+async function swipe(page, pts) {
+  await page.mouse.move(pts[0][0], pts[0][1]);
+  await page.mouse.down();
+  for (const [x, y] of pts) await page.mouse.move(x, y, { steps: 2 });
+  await page.mouse.up();
+  await sleep(150);
+}
+
+/** Los de zoekopdrachten op (letter = de kant van het bed die oplicht) tot het overtrekken begint. */
+async function huntUntilTrace(page) {
+  for (let i = 0; i < 200; i++) {
+    await sleep(150);
+    const kind = await page.evaluate(() => document.querySelector('.bed-round')?.dataset.kind);
+    const solved = await page.evaluate(() => document.querySelector('.bed-round')?.classList.contains('solved'));
+    if (kind === 'trace' && !solved) return true;
+    if (kind !== 'hunt' || solved) continue;
+    const target = await page.evaluate(() => (document.querySelector('.anchor-area .bed').className.match(/focus-(\w)/) || [])[1]);
+    const n = await page.locator(`.hunt-grid .letter-tile[data-letter="${target}"]:not(.found)`).count();
+    for (let k = 0; k < n; k++) await tap(page, `.hunt-grid .letter-tile[data-letter="${target}"]:not(.found)`);
+    await page.waitForFunction(() => document.querySelector('.bed-round')?.classList.contains('solved'), null, { timeout: 3000 });
+  }
+  return false;
+}
+
+/** Overtrek de letter zoals het kind: wacht het voordoen af, dan elke lijn in volgorde. */
+async function traceLetter(page) {
+  await page.waitForFunction(() => !document.querySelector('.task-area')?.classList.contains('watching'), null, { timeout: 15000 });
+  const n = await page.locator('.trace-guide').count();
+  for (let i = 0; i < n; i++) await swipe(page, await strokePoints(page, i));
+}
+
+module.exports = { APP_URL, SP, sleep, reporter, tap, launch, openParents, fakeDutchVoice, toMap, strokePoints, swipe, traceLetter, huntUntilTrace };
